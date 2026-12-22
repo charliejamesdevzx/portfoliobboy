@@ -1,0 +1,475 @@
+{
+  "status": "Provisioned in the personal workspace; production capture configured",
+  "governance": "Eight proposed catalog count definitions linked to saved insights; no human approval claimed",
+  "dashboard": {
+    "name": "Portfolio Enquiry Outcomes",
+    "description": "Aggregate portfolio actions and accepted contact submissions. Repeated actions count; totals do not identify visitors or attribute enquiries to individual conversations."
+  },
+  "textTile": {
+    "body": "Counts show captured actions, not unique people or a conversion funnel. Contact success means the email provider accepted the request; it does not confirm inbox delivery. Privacy preferences, blockers and outages can reduce recorded counts.",
+    "layout": {
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 2
+    }
+  },
+  "insights": [
+    {
+      "name": "Voice connections",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_voice_started",
+              "custom_name": "Voice connections",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14685198,
+        "shortId": "mHHwPc0S",
+        "tileId": 16315151
+      }
+    },
+    {
+      "name": "Starter questions used",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_starter_used",
+              "custom_name": "Starter questions used",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 4,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14685199,
+        "shortId": "8v7tMYcB",
+        "tileId": 16315152
+      }
+    },
+    {
+      "name": "Project cards opened",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_project_opened",
+              "custom_name": "Project cards opened",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 8,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14685201,
+        "shortId": "0NFtvi1s",
+        "tileId": 16315154
+      }
+    },
+    {
+      "name": "Enquiry drafts reviewed",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_enquiry_reviewed",
+              "custom_name": "Enquiry drafts reviewed",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14685203,
+        "shortId": "YVyc4gNM",
+        "tileId": 16315156
+      }
+    },
+    {
+      "name": "Contact messages accepted",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_contact_submitted",
+              "custom_name": "Contact messages accepted",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 6,
+        "y": 5,
+        "w": 6,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14685206,
+        "shortId": "YXmqtjKi",
+        "tileId": 16315158
+      }
+    },
+    {
+      "name": "Portfolio actions over time",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_voice_started",
+              "custom_name": "Voice connections",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_starter_used",
+              "custom_name": "Starter questions used",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_project_opened",
+              "custom_name": "Project cards opened",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_enquiry_reviewed",
+              "custom_name": "Enquiry drafts reviewed",
+              "math": "total"
+            },
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_contact_submitted",
+              "custom_name": "Contact messages accepted",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "ActionsLineGraph",
+            "showLegend": true
+          }
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 4
+      },
+      "posthog": {
+        "id": 14685208,
+        "shortId": "puYiXEqm",
+        "tileId": 16315160
+      }
+    },
+    {
+      "name": "Project cards opened by project",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_project_opened",
+              "custom_name": "Project cards opened",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "ActionsBarValue"
+          },
+          "breakdownFilter": {
+            "breakdowns": [
+              {
+                "property": "project_id",
+                "type": "event"
+              }
+            ],
+            "breakdown_limit": 20
+          }
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 12,
+        "w": 6,
+        "h": 4
+      },
+      "posthog": {
+        "id": 14685210,
+        "shortId": "TpXL7Y81",
+        "tileId": 16315162
+      }
+    },
+    {
+      "name": "Starter questions used by question",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_starter_used",
+              "custom_name": "Starter questions used",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "ActionsBarValue"
+          },
+          "breakdownFilter": {
+            "breakdowns": [
+              {
+                "property": "starter_id",
+                "type": "event"
+              }
+            ],
+            "breakdown_limit": 20
+          }
+        }
+      },
+      "layout": {
+        "x": 6,
+        "y": 12,
+        "w": 6,
+        "h": 4
+      },
+      "posthog": {
+        "id": 14685211,
+        "shortId": "kskBG01L",
+        "tileId": 16315163
+      }
+    },
+    {
+      "name": "Brief text download requests",
+      "description": "Requested text exports of reviewed briefs; browser or operating-system file saving is unconfirmed.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_brief_downloaded",
+              "custom_name": "Brief text download requests",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 16,
+        "w": 4,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14703475,
+        "shortId": "m5vvKMZX",
+        "tileId": 16342374
+      }
+    },
+    {
+      "name": "Brief PDF print views",
+      "description": "Opened printable brief tabs; PDF saving and printing are unconfirmed.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_brief_print_opened",
+              "custom_name": "Brief PDF print views",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 4,
+        "y": 16,
+        "w": 4,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14703486,
+        "shortId": "vRnUHHCd",
+        "tileId": 16342393
+      }
+    },
+    {
+      "name": "Booking link selections",
+      "description": "Primary, keyboard and middle-click scheduling-link activations; no confirmed appointment is implied.",
+      "query": {
+        "kind": "InsightVizNode",
+        "source": {
+          "kind": "TrendsQuery",
+          "series": [
+            {
+              "kind": "EventsNode",
+              "event": "portfolio_booking_clicked",
+              "custom_name": "Booking link selections",
+              "math": "total"
+            }
+          ],
+          "dateRange": {
+            "date_from": "-30d"
+          },
+          "interval": "day",
+          "trendsFilter": {
+            "display": "Metric",
+            "metricSummary": "total",
+            "metricShowChange": false
+          }
+        }
+      },
+      "layout": {
+        "x": 8,
+        "y": 16,
+        "w": 4,
+        "h": 3
+      },
+      "posthog": {
+        "id": 14703496,
+        "shortId": "sdnoFpLm",
+        "tileId": 16342411
+      }
+    }
+  ],
+  "posthog": {
+    "organization": "Charlie Abejo Portfolio",
+    "organizationId": "01a217ed-ccb1-0000-9dea-166ddfafbd6f",
+    "projectId": 769787,
+    "dashboardId": 2416983,
+    "dashboardUrl": "https://us.posthog.com/project/769787/dashboard/2416983",
+    "private": true,
+    "projectTimezone": "UTC"
+  }
+}
