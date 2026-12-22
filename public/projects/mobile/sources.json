@@ -1,0 +1,64 @@
+{
+  "zalio": {
+    "app": "Zalio",
+    "iphoneScreenshots": 3,
+    "ipadScreenshots": 3,
+    "androidScreenshots": 2,
+    "note": "App Store and Google Play screenshot exports, with higher-resolution Home and Menu screens supplied by the owner.",
+    "images": [
+      {
+        "platform": "android",
+        "name": "android-1.png",
+        "source": "https://lh3.googleusercontent.com/pcsb/AEecphYL3OJ4j9XK6hNfK4EazKrlYDwToPGU3PegTAimg-CzyY6tYIYBjPW0SiTEj63ETAbE2WzUl6UyMQpZMxsykpTPwS-g7w"
+      },
+      {
+        "platform": "android",
+        "name": "android-2.png",
+        "source": "https://lh3.googleusercontent.com/pcsb/AEecphZst8lR-4KVbyvXbgT16O1o2nxsW8Fuq74WptNKHjUWfXGLKCuFA8d6p_x6SKiZxtFAt8qkvvqZ73t4MsNJhl8p3tuhHxE"
+      },
+      {
+        "platform": "iphone",
+        "name": "iphone-1-home.webp",
+        "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d6/31/73/d631738a-f7aa-eccf-cc69-91121f2993a4/iphone-1-home.png/230x511bb.webp"
+      },
+      {
+        "platform": "iphone",
+        "name": "iphone-2-crm-inbox.webp",
+        "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/7a/5a/03/7a5a0319-6a2e-5ad9-625e-177ff0cdff23/iphone-2-crm-inbox.png/230x511bb.webp"
+      },
+      {
+        "platform": "iphone",
+        "name": "iphone-3-menu.webp",
+        "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0a/53/fd/0a53fdbc-7ce5-ffb6-5c8c-32355c581a69/iphone-3-menu.png/230x511bb.webp"
+      },
+      {
+        "platform": "ipad",
+        "name": "ipad-1-home.webp",
+        "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/53/38/02/53380234-def4-9ede-b44c-b0ae7cca6b06/ipad-2-home.png/480x640bb.webp"
+      },
+      {
+        "platform": "ipad",
+        "name": "ipad-2-crm-inbox.webp",
+        "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/57/9e/54/579e5420-add8-c54a-f5f7-4d2aac217040/ipad-3-crm-inbox.png/480x640bb.webp"
+      },
+      {
+        "platform": "ipad",
+        "name": "ipad-3-menu.webp",
+        "source": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/86/6a/04/866a043d-1a98-09c8-6dee-e74307b0a214/ipad-4-menu.png/480x640bb.webp"
+      }
+    ],
+    "ownerSuppliedScreens": [
+      "Home",
+      "Menu"
+    ]
+  },
+  "train": {
+    "source": "Owner-provided saved simulator QA",
+    "note": "Test data. Member screens from earlier QA; attendance screens captured December 9, 2026.",
+    "releaseVerification": {
+      "date": "2026-12-11",
+      "ios": "Waiting for Review, version 1.0, build 15 (App Store Connect)",
+      "android": "Internal testing Active; Production Inactive (Google Play Console)"
+    }
+  }
+}

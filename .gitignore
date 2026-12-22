@@ -1,0 +1,46 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vercel
+
+# Local agent tooling
+.superpowers/
+!.env.example
+
+# Browser test output
+test-results/
+playwright-report/
+
+# Production browser verification
+test-results-production/
+
+# Local portfolio verification captures
+output/portfolio-upgrade/
+config.bat
+
+# Generated additional-project browser screenshots
+output/project-additions/
+
+# Intermediate resume rendering and authoring files
+output/resume/
+__pycache__/
