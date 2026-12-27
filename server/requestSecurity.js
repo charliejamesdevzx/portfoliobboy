@@ -1,4 +1,6 @@
-const CANONICAL_ORIGIN = 'https://portfoliobboy.vercel.app'
+// The site's own address, and the Vercel address it had first (still linked
+// from older documents).
+const PUBLIC_ORIGINS = new Set(['https://bboy.agency', 'https://portfoliobboy.vercel.app'])
 const DEVELOPMENT_ORIGINS = new Set([
   'http://localhost:5173', 'http://127.0.0.1:5173',
   'http://localhost:5175', 'http://127.0.0.1:5175',
@@ -9,7 +11,7 @@ const DEVELOPMENT_ORIGINS = new Set([
 // authentication. Honeypots, bounded handlers and edge controls remain needed.
 export function isAllowedPortfolioOrigin(origin, env = process.env) {
   if (typeof origin !== 'string') return false
-  if (origin === CANONICAL_ORIGIN) return true
+  if (PUBLIC_ORIGINS.has(origin)) return true
   const hosted = ['production', 'preview'].includes(env.VERCEL_ENV)
     || (env.VERCEL === '1' && env.VERCEL_ENV !== 'development')
   if (!hosted && DEVELOPMENT_ORIGINS.has(origin)) return true

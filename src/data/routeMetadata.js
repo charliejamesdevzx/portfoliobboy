@@ -1,12 +1,13 @@
 import { featuredProjects, profile } from './portfolioData.js'
 import { blogPosts } from './blogPosts.js'
 
-export const siteOrigin = 'https://portfoliobboy.vercel.app'
+export const siteOrigin = 'https://bboy.agency'
 export const caseStudySlug = projectId => ({ 'one-ride-balingasag': 'oneride', 'bboy-assistant': 'bboy' }[projectId] || projectId)
 const caseEntries = featuredProjects.map(project => ({
   pathname: `/projects/${caseStudySlug(project.id)}`,
   title: `${project.title} — Engineering case study | Charlie Abejo`,
-  description: project.overview,
+  // The mobile apps have a short slogan as overview and say more in their description.
+  description: project.description ?? project.overview,
   projectTitle: project.title,
 }))
 export const routeMetadata = [

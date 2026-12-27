@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowUpRight } from 'lucide-react'
 import { buildVoiceEnquiry, VOICE_TRANSCRIPT_LIMIT, voiceStarters } from '../../lib/voiceConversation'
 import './voice-conversation.css'
 import BriefActions from '../assistant/BriefActions'
@@ -70,7 +71,7 @@ export default function VoiceConversation({
               disabled={!canAsk}
               onClick={() => { if (canAsk) onAsk?.(starter.prompt) }}
             >
-              {starter.label}<span aria-hidden="true">↗</span>
+              {starter.label}<ArrowUpRight size={15} aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -132,7 +133,7 @@ export default function VoiceConversation({
                 {project.reason && <p className="voice-workspace-project-reason">{project.reason}</p>}
                 <a href={project.href} target="_blank" rel="noopener noreferrer" onClick={onOpenProject}
                   onAuxClick={event => { if (event.button === 1) onOpenProject?.(event) }}>
-                  View case study<span aria-hidden="true">↗</span>
+                  View case study<ArrowUpRight size={15} aria-hidden="true" />
                   <span className="voice-workspace-link-note">Opens a new tab · ends the call</span>
                 </a>
                 <ShortlistButton slug={shortlistSlugFromHref(project.href)} onNavigate={onViewShortlist} />

@@ -41,7 +41,7 @@
 .booking-card small { color: #3d5f5c; font-size: 0.74rem; }
 .booking-cta { justify-content: center; width: 100%; min-height: 44px; margin-top: auto; }
 
-.contact-details small { opacity: 0.72; font-size: 0.68rem; font-weight: 650; }
+.contact-details small { opacity: 0.9; font-size: 0.68rem; font-weight: 650; }
 
 .contact-prepared-enquiry { display: grid; gap: 10px; padding: 14px; border: 1px solid currentColor; border-radius: 12px; font-size: .85rem; }
 .contact-prepared-enquiry p { margin: 0; }

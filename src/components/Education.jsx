@@ -139,7 +139,7 @@ const Education = () => {
         <SectionHeading
           eyebrow="05 · Credentials"
           title="Education and continued learning."
-          description="Thirty-two certificates and technical training records from the supplied portfolio materials, plus two academic recognitions. Credential URLs are omitted where none were supplied."
+          description="Thirty-two certificates and technical training records, plus two academic recognitions. Where the issuer has a public page, you can check the certificate there."
           light
         />
       </ScrollReveal>
@@ -184,7 +184,7 @@ const Education = () => {
         </div>
       </ScrollReveal>
 
-      <div id="certificate-gallery" className="certificate-gallery">
+      <div id="certificate-gallery" className={`certificate-gallery${showAllCertificates ? ' is-expanded' : ''}`}>
         {visibleCertificates.map((credential, index) => (
           <ScrollReveal key={credential.title} delay={(index % 5) * 50} variant="up">
             <a

@@ -1,26 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, ChevronLeft, ChevronRight, ImageOff, Smartphone } from 'lucide-react'
 import { mobileApps } from '../data/mobileApps.js'
+import { showInStrip } from '../lib/showInStrip.js'
 import './mobile-apps.css'
 
 function AppGallery({ app }) {
   const [selected, setSelected] = useState(0)
   const [failed, setFailed] = useState([])
   const current = app.screenshots[selected]
+  const pickerRef = useRef(null)
+  useEffect(() => { showInStrip(pickerRef.current, '[aria-pressed="true"]') }, [selected])
   const move = (offset) => setSelected(index => (index + offset + app.screenshots.length) % app.screenshots.length)
 
   return (
     <div className="mobile-app-gallery" aria-label={`${app.title} screenshots`}>
       <div className="mobile-app-stage">
         <span className="mobile-app-stage-label"><Smartphone size={14} aria-hidden="true" /> {app.platforms}</span>
-        <div className={`mobile-app-screen${current.id.startsWith('ipad') ? ' is-tablet' : ''}`}>
+        <div className={`mobile-app-screen${current.platform === 'iPad' ? ' is-tablet' : ''}`} style={{ '--screen-frame': current.frame }}>
           {failed.includes(current.id) ? (
             <div className="mobile-app-unavailable" role="status">
               <ImageOff size={28} aria-hidden="true" />
               <strong>Preview unavailable</strong>
               <span>Choose another screen below. The project details and links are still available.</span>
             </div>
-          ) : <img key={current.id} src={current.src} alt={current.alt} loading="lazy" decoding="async"
+          ) : <img key={current.id} src={current.src} alt={current.alt} width={current.width} height={current.height} loading="lazy" decoding="async"
             onError={() => setFailed(ids => ids.includes(current.id) ? ids : [...ids, current.id])} />}
         </div>
         <div className="mobile-app-gallery-position">
@@ -29,7 +32,7 @@ function AppGallery({ app }) {
           <button type="button" aria-label={`Next ${app.title} screenshot`} onClick={() => move(1)}><ChevronRight size={18} aria-hidden="true" /></button>
         </div>
       </div>
-      <div className="mobile-app-screen-picker" role="group" aria-label={`Choose a ${app.title} screen`}>
+      <div ref={pickerRef} className="mobile-app-screen-picker" role="group" aria-label={`Choose a ${app.title} screen`}>
         {app.screenshots.map((item, index) => (
           <button type="button" key={item.id} aria-pressed={selected === index}
             onClick={() => setSelected(index)}>{item.label}</button>
@@ -46,8 +49,8 @@ export default function MobileApps({ compact = false }) {
     <section id="mobile-apps" className={`mobile-apps-section${compact ? ' is-compact' : ''}`} aria-labelledby="mobile-apps-title">
       <div className="page-container">
         <header className="mobile-apps-heading">
-          <div><p className="eyebrow">Selected mobile work</p><h2 id="mobile-apps-title">Built for the team.<br /><span>And the people they train.</span></h2></div>
-          <p>Two sides of the same gym ecosystem. I build the mobile experiences and the services that connect them — from a team’s first lead to a member’s next workout.</p>
+          <div><p className="eyebrow">Selected mobile work</p><h2 id="mobile-apps-title">Built for the team.<br /><span>And the people they serve.</span></h2></div>
+          <p>A workspace for gym teams, the app their members train with, and a sales pipeline for service businesses. I build the apps and the services behind them.</p>
         </header>
         <div className="mobile-apps-list">
           {mobileApps.map(app => (

@@ -16,6 +16,9 @@ const technologyOptions = [...new Set(allProjects.flatMap((item) => item.stack |
 const caseStudySlugByProjectId = {
   'zalio-mobile': 'zalio-mobile',
   'zalio-train': 'zalio-train',
+  'hasti-mobile': 'hasti-mobile',
+  'bboy-agent-hub': 'bboy-agent-hub',
+  'bboy-devstack': 'bboy-devstack',
   'autoflow-ai-pro': 'autoflow-ai-pro',
   easyappy: 'easyappy',
   'bboy-assistant': 'bboy',
@@ -138,6 +141,7 @@ function ProjectCardPreview({ project, mediaEnabled }) {
           width={media.width}
           height={media.height}
           loading="lazy"
+          style={project.mediaFocus ? { objectPosition: project.mediaFocus } : undefined}
           decoding="async"
           onError={(event) => event.currentTarget.closest('.project-card-preview')?.classList.add('is-failed')}
         />}

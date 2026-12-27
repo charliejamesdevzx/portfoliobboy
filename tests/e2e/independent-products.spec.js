@@ -5,14 +5,20 @@ test('switches independent product tabs and image gallery with keyboard controls
   const showcase = page.locator('#independent-products')
   const tabs = showcase.getByRole('tab')
 
-  await expect(tabs).toHaveCount(5)
+  await expect(tabs).toHaveCount(7)
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
-  await expect(showcase.getByRole('heading', { name: 'AutoFlow AI Pro' })).toBeVisible()
+  await expect(showcase.getByRole('heading', { name: 'BBOY Agent Hub' })).toBeVisible()
 
   await tabs.nth(0).focus()
   await page.keyboard.press('ArrowRight')
   await expect(tabs.nth(1)).toBeFocused()
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await expect(page).toHaveURL(/#bboy-devstack$/)
+  await expect(showcase.getByRole('heading', { name: 'BBOY DevStack' })).toBeVisible()
+
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(tabs.nth(3)).toBeFocused()
   await expect(page).toHaveURL(/#easyappy$/)
   await expect(showcase.getByRole('heading', { name: 'EasyAppy' })).toBeVisible()
   const easyAppyGallery = showcase.locator('.product-media')
@@ -22,23 +28,25 @@ test('switches independent product tabs and image gallery with keyboard controls
   await expect(easyAppyButtons.nth(3)).toHaveAttribute('aria-pressed', 'true')
   await expect(easyAppyGallery.locator('img')).toHaveAttribute('alt', /reviewed hiring email/i)
 
-  await tabs.nth(1).focus()
+  await tabs.nth(3).focus()
   await page.keyboard.press('End')
-  await expect(tabs.nth(4)).toBeFocused()
-  await expect(tabs.nth(4)).toHaveAttribute('aria-selected', 'true')
+  await expect(tabs.nth(6)).toBeFocused()
+  await expect(tabs.nth(6)).toHaveAttribute('aria-selected', 'true')
   await expect(page).toHaveURL(/#contextpilot$/)
   await expect(showcase.getByRole('heading', { name: 'ContextPilot' })).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL(/#easyappy$/)
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true')
 
-  await tabs.nth(1).focus()
+  await tabs.nth(3).focus()
   await page.keyboard.press('ArrowRight')
-  await expect(tabs.nth(2)).toBeFocused()
-  await expect(showcase.getByRole('heading', { name: 'BBOY' })).toBeVisible()
+  await expect(tabs.nth(4)).toBeFocused()
+  await expect(showcase.getByRole('heading', { name: 'BBOY', exact: true })).toBeVisible()
   await expect(showcase.locator('.independent-agent-diagram')).toBeVisible()
 
   await page.keyboard.press('Home')
+  await expect(showcase.getByRole('heading', { name: 'BBOY Agent Hub' })).toBeVisible()
+  await tabs.nth(2).click()
   await expect(showcase.getByRole('heading', { name: 'AutoFlow AI Pro' })).toBeVisible()
   const gallery = showcase.locator('.product-media')
   const imageButtons = gallery.getByRole('button', { name: /Show AutoFlow AI Pro preview/i })
@@ -54,6 +62,8 @@ test('switches independent product tabs and image gallery with keyboard controls
 
 test('opens each independent product from a direct hash link after a cold load and reload', async ({ page }) => {
   const products = [
+    { id: 'bboy-agent-hub', title: 'BBOY Agent Hub' },
+    { id: 'bboy-devstack', title: 'BBOY DevStack' },
     { id: 'autoflow-ai-pro', title: 'AutoFlow AI Pro' },
     { id: 'easyappy', title: 'EasyAppy' },
     { id: 'bboy-assistant', title: 'BBOY' },
@@ -65,12 +75,31 @@ test('opens each independent product from a direct hash link after a cold load a
     await page.goto(`/#${product.id}`)
     const tab = showcase.locator(`#${product.id}`)
     await expect(tab).toHaveAttribute('aria-selected', 'true')
-    await expect(showcase.getByRole('heading', { name: product.title })).toBeVisible()
+    await expect(showcase.getByRole('heading', { name: product.title, exact: true })).toBeVisible()
 
     await page.reload()
     await expect(tab).toHaveAttribute('aria-selected', 'true')
-    await expect(showcase.getByRole('heading', { name: product.title })).toBeVisible()
+    await expect(showcase.getByRole('heading', { name: product.title, exact: true })).toBeVisible()
   }
+})
+
+test('presents Agent Hub and DevStack with real screens, their status and honest links', async ({ page }) => {
+  await page.goto('/#bboy-agent-hub')
+  const panel = page.locator('#independent-products').getByRole('tabpanel')
+  const image = panel.locator('.product-media img')
+  await expect(panel).toContainText(/free public beta/i)
+  await expect(panel.getByRole('link', { name: /Download the beta/ })).toHaveAttribute('href', 'https://agents.bboy.agency')
+  await expect(panel.locator('figcaption')).toContainText(/demo project.*made-up numbers/i)
+  for (const label of ['Sessions', 'Workflow', 'Changes', 'Usage']) {
+    await panel.getByRole('button', { name: `Show BBOY Agent Hub preview: ${label}` }).click()
+    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true)
+    await expect(panel.getByRole('link', { name: new RegExp(`View full-size BBOY Agent Hub ${label} screen`) })).toHaveAttribute('href', /\/projects\/bboy-agent-hub\/.+\.webp$/)
+  }
+
+  await page.goto('/#bboy-devstack')
+  await expect(panel.getByRole('heading', { name: 'BBOY DevStack' })).toBeVisible()
+  await expect(panel).toContainText(/not released/i)
+  await expect(panel.locator('.independent-product-visit')).toHaveCount(0)
 })
 
 test('shows AgentForge as a CLI toolkit with a promotional concept and direct link', async ({ page }) => {
@@ -96,7 +125,7 @@ test('shows AgentForge as a CLI toolkit with a promotional concept and direct li
 
 test('keeps product copy and gallery controls available when a preview image fails', async ({ page }) => {
   await page.route('**/projects/autoflow/home.webp', (route) => route.abort())
-  await page.goto('/#independent-products')
+  await page.goto('/#autoflow-ai-pro')
   const showcase = page.locator('#independent-products')
   const gallery = showcase.locator('.product-media')
 
@@ -122,10 +151,17 @@ for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/#independent-products')
     await expect(page.locator('#independent-products')).toBeVisible()
-    await expect(page.locator('#independent-products').getByRole('tab')).toHaveCount(5)
+    await expect(page.locator('#independent-products').getByRole('tab')).toHaveCount(7)
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.goto('/#projects')
     await expect(page.locator('#projects a[href="/projects/bboy"]').first()).toBeVisible()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
+
+test('on a phone a direct link brings its product tab into view', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#contextpilot')
+  await expect(page.locator('#contextpilot')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('#contextpilot')).toBeInViewport({ ratio: 0.9 })
+})

@@ -11,14 +11,12 @@ const independentById = new Map(independentProducts.map((project) => [project.id
 
 const routeDefinitions = [
   ...mobileApps.map(app => ({
-    slug: app.id, projectId: app.id, title: app.title, role: app.role,
+    slug: app.id, projectId: app.id, title: app.title, role: app.role, aliases: app.aliases,
     overview: app.description, problem: app.context,
     responsibilities: [app.contribution], implementationDecision: app.implementation,
-    architecture: app.stack, workflows: app.features,
+    architecture: app.architecture, architectureFlows: app.architectureFlows, workflows: app.features,
     engineeringChallenges: app.engineering,
-    securityReliability: app.id === 'zalio-train'
-      ? 'Member and coach access is scoped to the authenticated identity. Club operations stay in PerfectGym; training records are owned by Zalio.'
-      : 'Organisation-scoped workspace access, employee status and device-session management support the mobile staff experience.',
+    securityReliability: app.securityReliability,
     outcome: app.delivered, status: app.status, links: app.links,
     screenshots: app.screenshots, screenshotSource: app.screenshotSource,
     mediaCaption: app.mediaCaption,
@@ -129,6 +127,59 @@ const routeDefinitions = [
     screenshots: oneRidePreview.screenshots,
     screenshotSource: { label: 'Official Google Play screenshots', href: oneRidePreview.sourceUrl },
     mediaCaption: 'Official Google Play screenshots · customer app',
+  },
+  {
+    slug: 'bboy-agent-hub',
+    projectId: 'bboy-agent-hub',
+    independentId: 'bboy-agent-hub',
+    aliases: ['Agent Hub'],
+    role: 'Independent product · Design, engineering and release',
+    responsibilities: [
+      'Designed and built the whole product: the Rust core, the desktop app, the installers for macOS, Windows and Linux, and the download website.',
+      'Wrote the user guide and tested the app on each system before the first public beta.',
+    ],
+    architectureFlows: [
+      { label: 'Work in rounds', stages: ['Plan', 'You approve the plan', 'Build', 'Run your checks', 'Review', 'Fix', 'You approve the result'] },
+      { label: 'One agent session', stages: ['Git worktree', 'Agent in a real terminal', 'Changed files', 'Review and commit'] },
+    ],
+    implementationDecision: 'Agents run as normal command line programs in real terminals instead of through a provider’s API. That way the sign-in and subscription people already have keep working, and any other command line agent can be added.',
+    workflows: [
+      'Start several agents in the same project and keep their files apart with Git worktrees',
+      'Give a goal to a round of agents that plan, build, check, review and fix it',
+      'Read the changes, stage and commit them as yourself, then open a pull request on GitHub',
+      'Follow token use per day, model and project, and set limits per day, week and month',
+      'Queue tasks that run on their own, one after the other or side by side',
+    ],
+    engineeringChallenges: 'Agents are long-running programs that can stop, wait for an answer or be cut off by a restart. The app tracks each one, keeps interrupted sessions so they can be resumed, and shows a token number only when an agent’s own log contains it.',
+    securityReliability: 'Agent Hub never reads the credentials of an agent or of GitHub. The ones people enter for MCP servers stay in the macOS keychain or the Linux password store. Pushing asks first and never overwrites the remote, and a working copy with uncommitted changes cannot be removed. The agents themselves run with the user’s permissions and are not sandboxed.',
+    links: [
+      { label: 'Website and downloads', href: 'https://agents.bboy.agency' },
+      { label: 'All release files on GitHub', href: 'https://github.com/charliejamesdevzx/bboy-agent-hub-downloads' },
+    ],
+  },
+  {
+    slug: 'bboy-devstack',
+    projectId: 'bboy-devstack',
+    independentId: 'bboy-devstack',
+    aliases: ['DevStack'],
+    role: 'Independent product · Design and engineering',
+    responsibilities: [
+      'Designed and built the whole product: the Rust engine that downloads and runs the servers, the desktop app, and the tests that create real projects.',
+    ],
+    architectureFlows: [
+      { label: 'Opening a project', stages: ['Browser', 'Caddy at .localhost', 'PHP, Node.js or Python', 'MySQL or PostgreSQL'] },
+      { label: 'Before anything risky', stages: ['Migration or query', 'Automatic snapshot', 'Run it', 'Restore if needed'] },
+    ],
+    implementationDecision: 'Every language and database runs as a normal process on the Mac instead of in a container. Nothing else has to be installed first, and each project keeps its own versions.',
+    workflows: [
+      'Create a project, or import an existing folder, and open it at its own address',
+      'Choose the PHP, Node.js or Python version for each project',
+      'Browse tables, run queries and restore an earlier snapshot',
+      'Switch Git branches and have the matching database used automatically',
+      'Let an AI tool read logs and run checks, with permission asked each time it wants to change something',
+    ],
+    engineeringChallenges: 'Fourteen kinds of project, three languages and three database systems have to run side by side in several versions, without using anything already installed on the Mac or getting in its way.',
+    securityReliability: 'Downloads are checked against hashes built into the app. Services accept connections only from the same computer, and passwords are random and kept in the macOS keychain. If a snapshot cannot be saved, the risky operation does not run.',
   },
   {
     slug: 'autoflow-ai-pro',
@@ -243,7 +294,7 @@ const routeDefinitions = [
       'Role-based access control (RBAC)',
     ],
     engineeringChallenges: 'The documented operations cover sessions, vouchers, billing, stations, and reports, with RouterOS API and WireGuard integration.',
-    securityReliability: 'The supplied project scope includes role-based access control, WireGuard, and Docker Compose deployment.',
+    securityReliability: 'Role-based access control, WireGuard, and deployment with Docker Compose.',
     status: 'Client platform · Public website',
   },
   {
@@ -285,7 +336,7 @@ const routeDefinitions = [
     implementationDecision: 'A Go backend supports Next.js and Vue interfaces, with PostgreSQL data and Docker-based deployment.',
     workflows: ['Daily checkout and payment workflows', 'Inventory tracking', 'Sales reporting'],
     engineeringChallenges: 'Sales, payments, stock control, and reporting need to work as one daily workflow for store staff. Containerized deployment makes the setup repeatable.',
-    securityReliability: 'Repeatable Docker deployment is documented. The project record does not describe additional security controls.',
+    securityReliability: 'Deployment with Docker is repeatable, so every installation is set up the same way.',
     status: 'Production point-of-sale workflow · Client source private',
   },
   {
@@ -295,7 +346,7 @@ const routeDefinitions = [
     implementationDecision: 'A Go API backed by Neon Postgres serves responsive web clients. WebSockets and webhooks carry collection status updates.',
     workflows: ['Waste categorization and pickup requests', 'Pickup scheduling', 'Live collection status across clients'],
     engineeringChallenges: 'User requests, collection workflows, and live status updates need to stay aligned across clients.',
-    securityReliability: 'The project record describes REST APIs, WebSockets, and webhooks for collection updates, with no separate operational controls specified.',
+    securityReliability: 'Collection updates travel over REST APIs, WebSockets and webhooks.',
     status: 'Completed web application · Demo offline',
   },
   {
@@ -305,8 +356,8 @@ const routeDefinitions = [
     implementationDecision: 'React Native supports ride booking across iOS and Android, alongside a separate native Android massage-booking application using Java and Kotlin.',
     workflows: ['Ride booking and trip updates', 'Massage-service discovery and scheduling', 'Authentication, messaging, and push notifications'],
     engineeringChallenges: 'The two booking products needed mobile-first states for scheduling and active bookings, with live application data and notifications.',
-    securityReliability: 'Authentication and live data use Supabase or Firebase, with messaging and push notifications. No additional operational controls are specified in the project record.',
-    status: 'Completed mobile project engagements · Source link not provided',
+    securityReliability: 'Authentication and live data use Supabase or Firebase, with messaging and push notifications.',
+    status: 'Completed mobile projects',
   },
   {
     slug: 'scale-with-accounting',
@@ -326,7 +377,7 @@ const routeDefinitions = [
   {
     slug: 'idealink',
     projectId: 'idealink',
-    securityReliability: 'The supplied scope lists JWT authentication, Admin/Registrar/Finance moderation, weekly limits on feedback, and audit records.',
+    securityReliability: 'JWT sign-in, separate moderation for Admin, Registrar and Finance, weekly limits on feedback, and audit records.',
   },
   {
     slug: 'zero-to-hero-dev',

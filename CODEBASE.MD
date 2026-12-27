@@ -6,7 +6,7 @@ Reviewed **November 26, 2026 (Asia/Manila)** against local `main` at `7eae94c` (
 
 A personal developer portfolio built as a React single-page application, with dedicated project and arcade routes. It showcases professional experience, client case studies, independent products, credentials, recorded AI voice demonstrations, a local portfolio assistant, optional live voice conversations, a contact form, and nine browser games.
 
-The configured production origin is `https://portfoliobboy.vercel.app`, defined in [src/data/routeMetadata.js](src/data/routeMetadata.js). The repository contains the frontend, one contact API function, optional Supabase SQL, build helpers, and automated tests. It does not contain the implementations of the client products described in the portfolio.
+The configured production origin is `https://bboy.agency`, defined in [src/data/routeMetadata.js](src/data/routeMetadata.js). The repository contains the frontend, one contact API function, optional Supabase SQL, build helpers, and automated tests. It does not contain the implementations of the client products described in the portfolio.
 
 Current source inventory:
 

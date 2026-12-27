@@ -1,31 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowUp, ArrowUpRight, Bot, Check, Headphones, Layers3, LockKeyhole, Network, SlidersHorizontal, Workflow } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
 import SectionHeading from './SectionHeading'
+import { useIsMobile } from '../lib/useIsMobile'
 import './ai-systems.css'
 import { aiSystemCapabilities, momentumEngineeringGroups, momentumSystems } from '../data/portfolioData'
 
 const capabilityIcons = [Bot, Headphones, Workflow, Layers3, SlidersHorizontal, Network]
 const filters = ['All systems', 'AI Agents', 'Voice', 'Automation', 'CRM', 'Analytics', 'Platforms']
 
-const MOBILE_QUERY = '(max-width: 640px)'
 const MOBILE_VISIBLE_SYSTEMS = 3
-
-// Reports whether the viewport is phone-sized. Starts false on the server so
-// SSR output (and tests) render the full desktop markup, and every browser API
-// access is guarded.
-const useIsMobile = () => {
-  const [isMobile, setIsMobile] = useState(false)
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
-    const query = window.matchMedia(MOBILE_QUERY)
-    const update = () => setIsMobile(query.matches)
-    update()
-    query.addEventListener?.('change', update)
-    return () => query.removeEventListener?.('change', update)
-  }, [])
-  return isMobile
-}
 
 export const MomentumSystems = ({ mediaEnabled = true }) => {
   const [activeFilter, setActiveFilter] = useState(filters[0])
@@ -78,7 +62,7 @@ export const MomentumSystems = ({ mediaEnabled = true }) => {
               <h3>{system.title}</h3>
               <p className="momentum-summary">{system.summary}</p>
               <details className="momentum-details"><summary>Explore engineering scope <span aria-hidden="true">+</span></summary><p>{system.contribution}</p><div className="momentum-stack">{system.stack.map((item) => <span key={item}>{item}</span>)}</div></details>
-              {system.url ? <a className="momentum-demo-link" href={system.url} target="_blank" rel="noreferrer">{system.linkLabel ?? (system.statusTone === 'prototype' ? 'Explore the prototype' : 'Explore live product')}<ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> — {system.title} (opens in a new tab)</span></a> : system.statusTone === 'offline' ? <span className="momentum-private-note">Live demo currently unavailable</span> : <span className="momentum-private-note"><LockKeyhole size={13} aria-hidden="true" /> Private client system</span>}
+              {system.url ? <a className="momentum-demo-link" href={system.url} target="_blank" rel="noreferrer">{system.linkLabel ?? (system.statusTone === 'prototype' ? 'Explore the prototype' : 'Explore live product')}<ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> — {system.title} (opens in a new tab)</span></a> : system.caseStudy ? <a className="momentum-demo-link" href={system.caseStudy}>Read the case study<ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> — {system.title}</span></a> : system.statusTone === 'offline' ? <span className="momentum-private-note">Live demo currently unavailable</span> : <span className="momentum-private-note"><LockKeyhole size={13} aria-hidden="true" /> Private client system</span>}
             </div>
           </article>
         ))}

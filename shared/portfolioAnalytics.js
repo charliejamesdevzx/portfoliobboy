@@ -20,7 +20,8 @@ export const ANALYTICS_PROJECT_IDS = Object.freeze([
   'bboy', 'agentforge', 'contextpilot', 'omji-billing', 'fitness-crm',
   'fintech-lending', 'moist-alumni', 'filtra-pos', 'ecycle-hub',
   'mobile-booking', 'scale-with-accounting', 'st-john-baptist',
-  'freelancepath', 'idealink', 'zero-to-hero-dev', 'zalio-mobile', 'zalio-train',
+  'freelancepath', 'idealink', 'zero-to-hero-dev', 'zalio-mobile', 'zalio-train', 'hasti-mobile',
+  'bboy-agent-hub', 'bboy-devstack',
 ])
 
 const voiceSurfaces = ['voice_home', 'voice_panel']

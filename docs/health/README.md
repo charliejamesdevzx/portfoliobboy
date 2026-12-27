@@ -8,7 +8,7 @@ The dashboard belongs to **Charlie Abejo Portfolio**, project **769787**, alongs
 
 GitHub's `Portfolio health` workflow runs about every five minutes (offset from the top of the hour). It checks the canonical homepage, its validated same-origin entry bundle, contact and analytics preflights, and `/api/health`. Requests have deadlines and one failed-probe retry. It never sends a contact enquiry, starts voice, or probes a visitor-supplied URL. Readiness checks configuration, not live provider delivery. GitHub scheduling may be delayed or disabled after repository inactivity; missing check data means unknown coverage.
 
-Each result is sent directly to PostHog from GitHub, so an unavailable portfolio can still be recorded. The ingestion key is an encrypted repository secret named `PORTFOLIO_MONITOR_POSTHOG_KEY`. Approximately 1,440 synthetic samples are produced per day at the intended cadence. This public repository uses GitHub-hosted runners; no paid monitoring plan was enabled.
+Each result is sent directly to PostHog from GitHub, so an unavailable portfolio can still be recorded. The ingestion key is an encrypted repository secret named `PORTFOLIO_MONITOR_POSTHOG_KEY`. Without that secret the workflow still checks the site and fails when it is down; only the record in PostHog is skipped, and the log says `telemetry skipped no_key`. A key with an unknown host stops the run. Approximately 1,440 synthetic samples are produced per day at the intended cadence. This public repository uses GitHub-hosted runners; no paid monitoring plan was enabled.
 
 The owner selected **capstonee2@gmail.com** for email alerts:
 

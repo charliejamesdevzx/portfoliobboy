@@ -74,6 +74,7 @@
   }
 
   #experience .timeline-chapter { padding: 20px 0 12px; }
+  #experience .experience-earlier-toggle { margin-block: 4px 8px; }
   #experience .experience-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; }
   #experience .experience-summary-strip > div {
     min-height: 66px;

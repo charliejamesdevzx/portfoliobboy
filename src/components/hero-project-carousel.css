@@ -182,7 +182,7 @@ section.hero-section .hero-layout {
 
 .hero-project-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   min-width: 0;
 }
@@ -259,6 +259,13 @@ section.hero-section .hero-layout {
 
 .hero-project-media .product-media-stage > img {
   object-fit: contain;
+}
+
+/* Wide app screens keep their own shape instead of a fixed height. */
+.hero-project-media .product-media--screens .product-media-stage {
+  height: auto;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #14181c;
 }
 
 .hero-project-media .product-media figcaption {
@@ -434,6 +441,8 @@ section.hero-section .hero-layout {
     height: clamp(250px, 38vw, 300px);
   }
 
+  .hero-project-media .product-media--screens .product-media-stage { height: auto; }
+
   .hero-project-media .studio-phone {
     max-height: 270px;
   }
@@ -524,14 +533,25 @@ section.hero-section .hero-layout {
     font-size: 0.64rem;
   }
 
+  /* One row that scrolls sideways, with the next tab half visible as a hint. */
   .hero-project-tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
+    position: relative;
+    display: flex;
+    margin-inline: -12px;
+    padding: 4px 12px;
+    overflow-x: auto;
+    gap: 6px;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 12px;
+    scrollbar-width: none;
   }
 
+  .hero-project-tabs::-webkit-scrollbar { display: none; }
+
   .hero-project-tabs button {
+    flex: 0 0 clamp(104px, 31vw, 132px);
     min-height: 58px;
-    padding: 7px 8px;
+    padding: 7px 10px;
   }
 
   .hero-project-tabs button > span {
@@ -552,6 +572,8 @@ section.hero-section .hero-layout {
   .hero-project-media .studio-phone-stage {
     height: clamp(238px, 70vw, 286px);
   }
+
+  .hero-project-media .product-media--screens .product-media-stage { height: auto; }
 
   .hero-project-media .studio-phone {
     max-height: 260px;

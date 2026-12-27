@@ -73,6 +73,15 @@ test('named public projects expose their own documented status and contribution'
   assert.equal(crm.actions[0].href, '/projects/zalio-crm')
 })
 
+test('the newest projects answer to their full and short names, not to a shorter namesake', () => {
+  for (const [question, slug] of [
+    ['Tell me about BBOY Agent Hub', 'bboy-agent-hub'], ['What is Agent Hub?', 'bboy-agent-hub'],
+    ['Tell me about BBOY DevStack', 'bboy-devstack'], ['What is DevStack?', 'bboy-devstack'],
+    ['Tell me about Hasti Mobile', 'hasti-mobile'], ['Show me the Hasti app', 'hasti-mobile'],
+    ['Tell me about BBOY', 'bboy'],
+  ]) assert.equal(answerQuestion(question).actions[0].href, `/projects/${slug}`, question)
+})
+
 test('undocumented years and proficiency do not become a yes from a matching skill', () => {
   for (const input of ['Does he have 10 years of React experience?', 'Does he have ten years of React experience?', 'Is he an expert in Python?', 'Is he senior in React?', 'Does he hold an AWS certification?', 'Has he increased revenue 30%?', 'Does he guarantee 99% revenue growth?']) {
     assert.match(answerQuestion(input).text, /not (?:published|confirmed)|unconfirmed|cannot verify/i)
@@ -84,7 +93,7 @@ test('services do not invent working-hour availability', () => {
   assert.doesNotMatch(answerSuggestion('services').text, /overlaps US|Australian business hours/)
 })
 
-test('voice evidence context covers all 20 published case-study names, routes and status without private context', async () => {
+test('voice evidence context covers the published case-study names, routes and status without private context', async () => {
   const evidenceModule = await import('../src/lib/voiceEvidence.js').catch(() => ({}))
   assert.equal(typeof evidenceModule.buildVoiceEvidenceContext, 'function', 'bounded public evidence builder must exist')
   const context = evidenceModule.buildVoiceEvidenceContext()
@@ -99,6 +108,7 @@ test('voice evidence context covers all 20 published case-study names, routes an
     ['Jolly Ride & Massage Booking Apps', 'mobile-booking'], ['Scale With Accounting', 'scale-with-accounting'],
     ['St. John Baptist High School', 'st-john-baptist'], ['FreelancePath', 'freelancepath'],
     ['IdeaLink', 'idealink'], ['ZERO → HERO DEV', 'zero-to-hero-dev'],
+    ['BBOY Agent Hub', 'bboy-agent-hub'], ['BBOY DevStack', 'bboy-devstack'], ['Hasti Mobile', 'hasti-mobile'],
   ]) {
     assert.ok(context.includes(name), name)
     assert.ok(context.includes(`/projects/${slug}`), slug)

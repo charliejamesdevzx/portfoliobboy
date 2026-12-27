@@ -1,6 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 const caseStudyRoutes = [
+  ['/projects/bboy-agent-hub', 'BBOY Agent Hub'],
+  ['/projects/bboy-devstack', 'BBOY DevStack'],
+  ['/projects/hasti-mobile', 'Hasti Mobile'],
   ['/projects/alex-hasti', 'Alex / Hasti'],
   ['/projects/zalio-crm', 'Zalio CRM'],
   ['/projects/oneride', 'OneRide Balingasag'],
@@ -100,3 +103,32 @@ for (const width of [320, 390, 768, 1440]) {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
+
+for (const width of [390, 1440]) {
+  test(`the top bar never covers the path above a case study at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    for (const route of ['/projects/bboy-agent-hub', '/projects/hasti-mobile', '/projects/zalio-crm']) {
+      await page.goto(route)
+      const path = page.getByRole('navigation', { name: 'Breadcrumb' })
+      await expect(path).toBeVisible()
+      const bar = await page.locator('.navbar').boundingBox()
+      await expect.poll(async () => (await path.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height)
+    }
+  })
+}
+
+test('a case study opens the product itself when there is a public one', async ({ page }) => {
+  for (const [route, href] of [
+    ['/projects/bboy-agent-hub', 'https://agents.bboy.agency'],
+    ['/projects/zalio-mobile', /^https:\/\/apps\.apple\.com\//],
+  ]) {
+    await page.goto(route)
+    await expect(page.locator('.case-study-hero-actions').getByRole('link').first()).toHaveAttribute('href', href)
+  }
+  // Not released: no button may look like a way to get the app.
+  for (const route of ['/projects/bboy-devstack', '/projects/hasti-mobile']) {
+    await page.goto(route)
+    await expect(page.locator('.case-study-hero-actions').getByRole('link').first()).toHaveAttribute('href', '/projects')
+    await expect(page.locator('.case-study-hero-actions a[href^="http"]')).toHaveCount(0)
+  }
+})

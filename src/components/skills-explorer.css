@@ -29,6 +29,5 @@
   #skills .capability-tab { grid-template-columns: 16px minmax(0, 1fr); gap: 7px; padding: 10px; font-size: 0.78rem; }
   #skills .capability-tab small { display: none; }
   #skills .capability-use-cases { gap: 6px; }
-  #skills .capability-panel .skill-cloud { grid-template-columns: minmax(0, 1fr); }
   #skills .capability-evidence a { font-size: 0.9rem; }
 }

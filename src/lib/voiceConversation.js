@@ -66,16 +66,30 @@ const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // Distinctive short names already used by the published project records.
 // Alex alone is excluded because it is also this portfolio assistant's name.
 const shortNames = { 'alex-hasti': ['Hasti'], 'zalio-crm': ['Zalio'] }
-const named = (text, study) => (study.slug === 'zalio-mobile'
+const namesOf = study => (study.slug === 'zalio-mobile'
   ? ['Zalio mobile', 'Zalio app', study.slug]
-  : [study.title, study.slug, study.slug.replace(/-/g, ' '), ...(shortNames[study.slug] || [])])
-  .some(name => new RegExp(`(?<![a-z0-9])${escaped(name)}(?![a-z0-9])`, 'i').test(text))
+  : [study.title, study.slug, study.slug.replace(/-/g, ' '), ...(shortNames[study.slug] || []), ...(study.aliases || [])])
+const nameIndex = caseStudies.flatMap(study => namesOf(study).map(name => ({
+  study, length: name.length, pattern: new RegExp(`(?<![a-z0-9])${escaped(name)}(?![a-z0-9])`, 'gi'),
+}))).sort((a, b) => b.length - a.length)
+// The longest name wins and its words count once, so "BBOY Agent Hub" does not
+// also bring up BBOY, and "Hasti Mobile" does not also bring up Alex / Hasti.
+const studiesNamedIn = text => {
+  const found = new Set()
+  let rest = text
+  for (const { study, pattern } of nameIndex) {
+    const without = rest.replace(pattern, '\n')
+    if (without !== rest) found.add(study)
+    rest = without
+  }
+  return caseStudies.filter(study => found.has(study))
+}
 const projectCard = study => recommendProjects(study.title).projects.find(project => project.href === `/projects/${study.slug}`)
 // Pricing/scheduling follow-ups are not new product requirements. In
 // particular, "delivery date" must not replace CRM evidence with rider apps.
 const commercialFollowUp = text => /^(?:what|how|when|can|is|are|does|will)\b/i.test(text)
   && /\b(?:pric\w*|costs?|rates?|quotes?|budget|availability|available|timelines?|delivery\s+(?:date|time|deadline|schedule|estimate)|guarantee\w*)\b/i.test(text)
-  && !caseStudies.some(study => named(text, study))
+  && !studiesNamedIn(text).length
 
 export function getVoiceProjects(messages) {
   const turns = transcript(messages)
@@ -89,9 +103,9 @@ export function getVoiceProjects(messages) {
   const latestVisitor = latestVisitorIndex >= 0 ? textValue(turns[latestVisitorIndex].text) : ''
   // A response from an earlier topic should not override a newer visitor request.
   const latestAI = turns.slice(latestVisitorIndex + 1).reverse().find(message => message.source === 'ai')
-  const mentioned = latestAI ? caseStudies.filter(study => named(textValue(latestAI.text), study)).map(projectCard).filter(Boolean) : []
+  const mentioned = latestAI ? studiesNamedIn(textValue(latestAI.text)).map(projectCard).filter(Boolean) : []
   const relevant = latestVisitor ? recommendProjects(latestVisitor).projects : []
-  const requestedByName = caseStudies.filter(study => named(latestVisitor, study)).map(projectCard).filter(Boolean)
+  const requestedByName = studiesNamedIn(latestVisitor).map(projectCard).filter(Boolean)
   // Leave room for named response evidence without sacrificing the visitor's
   // most relevant match. Every card is rebuilt from the public case study data.
   const ranked = [...requestedByName, ...relevant.slice(0, 1), ...mentioned, ...relevant.slice(1)]

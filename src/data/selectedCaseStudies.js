@@ -56,6 +56,7 @@ const clientCaseStudies = [
     delivered: 'A public callback demo on hasti.com.au, supported by voice-call operations and consent-aware enquiry handoff.',
     stack: ['LiveKit Agents', 'GPT-Live', 'Twilio SIP', 'Python', 'n8n'],
     image: '/projects/hasti.webp',
+    mediaFit: 'fill',
     imageAlt: hasti.imageAlt,
     caption: 'Public Hasti website · live callback experience',
     proof: 'Live callback demo · portfolio recordings are illustrative',

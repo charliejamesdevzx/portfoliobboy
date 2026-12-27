@@ -58,10 +58,12 @@
 
 .studio-heading > p {
   max-width: 420px;
-  color: var(--slate);
+  color: var(--theme-muted, var(--slate));
   font-size: 0.92rem;
   line-height: 1.72;
 }
+
+html[data-theme='dark'] .studio-heading .text-link { border-color: currentColor; color: var(--theme-accent); }
 
 .studio-layout {
   display: grid;
@@ -797,6 +799,7 @@ section.hero-section { overflow: clip; }
     padding: 16px 12px;
     border: 0;
   }
-  .hero-section .proof-strip > div:nth-child(even) { border-left: 1px solid var(--line-dark); }
+  .hero-section .proof-strip > div:nth-child(odd) { padding-left: 0; }
+  .hero-section .proof-strip > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line-dark); }
   .hero-section .proof-strip > div:nth-child(n + 3) { border-top: 1px solid var(--line-dark); }
 }

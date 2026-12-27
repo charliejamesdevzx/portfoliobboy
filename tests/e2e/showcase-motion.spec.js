@@ -20,7 +20,7 @@ test('featured projects move in the requested direction and remain keyboard oper
   }, label)
 
   expect(await sampleTransition('Next featured project')).toBeGreaterThan(0)
-  await expect(carousel.getByRole('heading', { name: 'AutoFlow AI Pro' })).toBeVisible()
+  await expect(carousel.getByRole('heading', { name: 'BBOY Agent Hub' })).toBeVisible()
   expect(await sampleTransition('Previous featured project')).toBeLessThan(0)
   const firstTab = carousel.getByRole('tab').first()
   await firstTab.focus()

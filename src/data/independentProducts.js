@@ -76,7 +76,122 @@ const easyAppyMedia = [
   },
 ]
 
+// Real app screens. `src` is the everyday size; `full` opens the large picture.
+const hubScreen = (id, label, alt) => ({
+  id, label, alt,
+  src: `/projects/bboy-agent-hub/${id}-1200.webp`,
+  srcSet: `/projects/bboy-agent-hub/${id}-1200.webp 1200w, /projects/bboy-agent-hub/${id}.webp 2400w`,
+  full: `/projects/bboy-agent-hub/${id}.webp`,
+  width: 1200,
+  height: 660,
+})
+
+const agentHubMedia = [
+  hubScreen('sessions', 'Sessions', 'BBOY Agent Hub with several agent sessions of a demo project open side by side.'),
+  hubScreen('workflow', 'Workflow', 'BBOY Agent Hub workflow in which agents plan, build, review and fix a task in rounds.'),
+  hubScreen('changes', 'Changes', 'BBOY Agent Hub change review showing the files an agent edited in a demo project.'),
+  hubScreen('usage', 'Usage', 'BBOY Agent Hub token use per day and model, drawn from made-up numbers.'),
+]
+
+const devStackScreen = (id, label, alt) => ({
+  id, label, alt,
+  src: `/projects/bboy-devstack/${id}.webp`,
+  full: `/projects/bboy-devstack/${id}.webp`,
+  width: 1180,
+  height: 780,
+})
+
+const devStackMedia = [
+  devStackScreen('dashboard', 'Dashboard', 'BBOY DevStack dashboard with a demo shop and its PHP, MySQL and Caddy services running.'),
+  devStackScreen('databases', 'Databases', 'BBOY DevStack database browser with tables, a query and its result.'),
+  devStackScreen('snapshots', 'Snapshots', 'BBOY DevStack database snapshots, two of them saved automatically before a query and a restore.'),
+]
+
 export const independentProducts = [
+  {
+    id: 'bboy-agent-hub',
+    tabLabel: 'AI workspace',
+    categories: ['AI', 'Developer Tools', 'Desktop', 'Full Stack'],
+    title: 'BBOY Agent Hub',
+    tagline: 'One workspace. Every AI agent.',
+    role: 'Independent product · Design, engineering and release',
+    eyebrow: 'Independent product · Free public beta',
+    overview: 'A free desktop app that runs AI coding agents such as Claude Code and Codex side by side, keeps their work apart, and gives you one place to review and commit what they changed.',
+    context: 'Working with several coding agents means juggling terminal windows, agents that overwrite each other’s files, and no clear view of what changed or how many tokens it took.',
+    implementation: 'A Rust core on Tauri 2 starts each agent in a real terminal, gives it its own Git worktree and branch when you want one, and keeps sessions, tasks and results in a local SQLite database. The interface is React and TypeScript.',
+    architecture: [
+      'Rust core + Tauri 2 desktop shell',
+      'React + TypeScript + Tailwind CSS interface',
+      'Real terminals drawn with xterm.js',
+      'A Git worktree and branch per agent, when wanted',
+      'SQLite for sessions, tasks and workflow results',
+      'Token use counted from the agents’ own local logs',
+      'Credentials in the macOS keychain or the Linux password store',
+      'MCP servers started inside a sandbox on macOS and Linux',
+    ],
+    features: [
+      'Run up to four agents and terminals on screen at once, each in its own copy of the project if you like',
+      'Let agents plan, build, review and fix in rounds. You approve the plan and the result, and limits on rounds, time and tokens stop them',
+      'Review, stage, commit and push changes as yourself, then open a pull request',
+      'See token use per day, model and project, and set limits',
+      'Queue tasks, get notified when an agent needs you, and lock the app with Touch ID',
+    ],
+    engineering: 'Each agent is a separate process with its own working copy, so agents do not overwrite each other. Workflows wait for approval and stop at fixed limits. Credentials stay in the system’s own password store, and the app never reads the agents’ sign-in.',
+    delivered: 'A free, MIT-licensed public beta (0.1.0) with downloads for macOS, Windows and Linux. No account, no server and no tracking.',
+    stack: ['Rust', 'Tauri 2', 'React', 'TypeScript', 'Tailwind CSS', 'SQLite', 'xterm.js', 'MCP'],
+    status: 'Free public beta 0.1.0 · macOS, Windows and Linux',
+    sourceVisibility: 'not-linked',
+    license: 'MIT',
+    url: 'https://agents.bboy.agency',
+    linkLabel: 'Download the beta',
+    mediaLayout: 'screens',
+    media: agentHubMedia,
+    // Cards crop the picture; start at the corner with the app's name.
+    mediaFocus: 'left top',
+    mediaCaption: 'Real app screens · demo project, stand-in agents and made-up numbers',
+    evidenceNote: 'Beta: tested mostly on Macs with Apple Silicon, on one Windows computer and in Linux virtual machines. The app lock, stored credentials and local MCP servers are not on Windows yet. The installers are not signed, so the system shows a warning at the first start. The source code is private.',
+  },
+  {
+    id: 'bboy-devstack',
+    tabLabel: 'Dev environment',
+    categories: ['Developer Tools', 'Desktop', 'Backend', 'Full Stack'],
+    title: 'BBOY DevStack',
+    tagline: 'One app. Every stack.',
+    role: 'Independent product · Design and engineering',
+    eyebrow: 'Independent product · Local development environment',
+    overview: 'A Mac app that sets up everything a web project needs to run on your own computer: the right PHP, Node.js or Python version, the database, a local address and HTTPS.',
+    context: 'Local PHP, Python and Node.js work usually means installing servers by hand, versions that clash between projects, and test data lost to one wrong command.',
+    implementation: 'A Rust engine on Tauri 2 downloads each language and database, checks it against a known hash, and runs it as a normal process, without Docker. Caddy gives every project its own .localhost address. The interface is React 19 and TypeScript.',
+    architecture: [
+      'Rust engine + Tauri 2 desktop shell',
+      'React 19 + TypeScript + Tailwind CSS 4 interface',
+      'PHP 8.3–8.5, Node.js 22 and 24, Python 3.12–3.14, chosen per project',
+      'MySQL 8.4, PostgreSQL 18 and Redis 8 with a user per project',
+      'Caddy for .localhost addresses and HTTPS',
+      'SQLite for settings and history',
+      'Passwords in the macOS keychain, downloads checked by hash',
+      'MCP server for AI tools, with permission asked each time',
+    ],
+    features: [
+      'Create or import Laravel, WordPress, Django, Next.js and ten more kinds of project, each with its own versions',
+      'Save the database automatically before migrations, risky queries and deletions. If saving fails, the operation does not run',
+      'Use a separate database for each Git branch',
+      'Browse tables, run queries, and import or export SQL files',
+      'Let AI coding tools read logs and run checks, if you allow it',
+    ],
+    engineering: 'Several versions of the same language and database run side by side without touching each other. Every destructive operation goes through one place that takes a snapshot first and refuses to continue when the snapshot fails.',
+    delivered: 'A working version 0.1.0 for Macs with Apple Silicon, MIT-licensed. It is not released yet, so there is no public download.',
+    stack: ['Rust', 'Tauri 2', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'SQLite', 'Caddy', 'MySQL', 'PostgreSQL', 'Redis', 'MCP'],
+    status: 'Version 0.1.0 · macOS on Apple Silicon · Not released yet',
+    sourceVisibility: 'not-linked',
+    license: 'MIT',
+    mediaLayout: 'screens',
+    media: devStackMedia,
+    // Cards crop the picture; start at the corner with the app's name.
+    mediaFocus: 'left top',
+    mediaCaption: 'Real app screens · demo project',
+    evidenceNote: 'Not released yet. It works on Macs with Apple Silicon only, and commands typed in its terminal are not protected by snapshots.',
+  },
   {
     id: 'autoflow-ai-pro',
     tabLabel: 'Mobile app',

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Cloud, Code2, Database, GitBranch, Monitor, Search, Server, ShieldCheck, Smartphone, Workflow, Wrench } from 'lucide-react'
+import { ArrowUpRight, Cloud, Code2, Database, GitBranch, Monitor, Search, Server, ShieldCheck, Smartphone, Workflow, Wrench } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
 import SectionHeading from './SectionHeading'
 import { skillGroups } from '../data/portfolioData'
@@ -136,7 +136,7 @@ const Skills = () => {
                 <h4>Explore the project evidence</h4>
                 <ul>
                   {activeGroup.evidence.map(item => <li key={item.href}>
-                    <a href={item.href}>{item.label}<span aria-hidden="true"> ↗</span></a>
+                    <a href={item.href}>{item.label} <ArrowUpRight size={15} aria-hidden="true" /></a>
                     <span>{item.status}</span>
                   </li>)}
                 </ul>

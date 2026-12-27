@@ -4,10 +4,10 @@ import { isAllowedPortfolioOrigin } from '../server/requestSecurity.js'
 
 test('hosted APIs accept only canonical and exact configured deployment origins', () => {
   const env = { VERCEL: '1', VERCEL_ENV: 'production', VERCEL_URL: 'deployment-owner.vercel.app', VERCEL_BRANCH_URL: 'branch-owner.vercel.app', VERCEL_PROJECT_PRODUCTION_URL: 'production-owner.vercel.app' }
-  for (const origin of ['https://portfoliobboy.vercel.app', 'https://deployment-owner.vercel.app', 'https://branch-owner.vercel.app', 'https://production-owner.vercel.app']) {
+  for (const origin of ['https://bboy.agency', 'https://portfoliobboy.vercel.app', 'https://deployment-owner.vercel.app', 'https://branch-owner.vercel.app', 'https://production-owner.vercel.app']) {
     assert.equal(isAllowedPortfolioOrigin(origin, env), true, origin)
   }
-  for (const origin of [undefined, 'null', 'https://attacker.vercel.app', 'https://portfoliobboy.vercel.app.attacker.com', 'https://deployment-owner.vercel.app/path', 'http://deployment-owner.vercel.app', 'http://localhost:5173', 'http://127.0.0.1:4173']) {
+  for (const origin of [undefined, 'null', 'https://attacker.vercel.app', 'http://bboy.agency', 'https://agents.bboy.agency', 'https://bboy.agency.attacker.com', 'https://portfoliobboy.vercel.app.attacker.com', 'https://deployment-owner.vercel.app/path', 'http://deployment-owner.vercel.app', 'http://localhost:5173', 'http://127.0.0.1:4173']) {
     assert.equal(isAllowedPortfolioOrigin(origin, env), false, String(origin))
   }
 })

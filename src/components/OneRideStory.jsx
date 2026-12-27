@@ -24,7 +24,7 @@ export default function OneRideStory({ story }) {
         <p>A guided view of three official Google Play screenshots. Choose a screen to explore the customer experience.</p>
         <div className="oneride-step-list" role="group" aria-label="OneRide walkthrough screens">
           {story.walkthrough.map((item, index) => <button key={item.id} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}>
-            <span>0{index + 1}</span><strong>{item.label}</strong><span aria-hidden="true">↗</span>
+            <span>0{index + 1}</span><strong>{item.label}</strong><ArrowUpRight size={16} aria-hidden="true" />
           </button>)}
         </div>
         <div className="oneride-step-description" aria-live="polite" aria-atomic="true">

@@ -85,6 +85,14 @@ test('recognises distinctive public project short names in the latest answer', (
   assert.deepEqual(projects.map(project => project.href).sort(), ['/projects/alex-hasti', '/projects/oneride', '/projects/zalio-crm'])
 })
 
+test('a longer project name does not also bring up the shorter one inside it', () => {
+  const named = text => getVoiceProjects([ai(text)]).map(project => project.href)
+  assert.deepEqual(named('Have a look at BBOY Agent Hub.'), ['/projects/bboy-agent-hub'])
+  assert.deepEqual(named('BBOY DevStack runs databases on a Mac.'), ['/projects/bboy-devstack'])
+  assert.deepEqual(named('Hasti Mobile is in internal testing.'), ['/projects/hasti-mobile'])
+  assert.deepEqual(named('BBOY and BBOY Agent Hub are both desktop apps.').sort(), ['/projects/bboy', '/projects/bboy-agent-hub'])
+})
+
 test('enquiry requires substantive visitor notes and ignores greeting or farewell only calls', () => {
   for (const messages of [[], [ai('A complete CRM by Friday for $1')], [user('Hi Alex!'), user('Thank you'), user('Goodbye Alex')], [user('Yes'), user('Okay')], [user('Hello, how are you?')], [user('Thanks for your help!')]]) {
     assert.equal(buildVoiceEnquiry(messages, []), null)

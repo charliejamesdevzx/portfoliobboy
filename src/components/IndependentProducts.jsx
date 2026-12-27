@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { independentProducts } from '../data/independentProducts'
 import { caseStudySlug } from '../data/routeMetadata'
+import { showInStrip } from '../lib/showInStrip.js'
 import ProjectCover, { hasProjectCover } from './ProjectCover'
 import './independent-products.css'
 
@@ -63,6 +65,8 @@ export function ProductMedia({ product, variant = 'showcase' }) {
           <img
             key={selectedMedia.id}
             src={selectedMedia.src}
+            srcSet={selectedMedia.srcSet}
+            sizes={selectedMedia.srcSet ? '(max-width: 760px) calc(100vw - 48px), 640px' : undefined}
             alt={selectedMedia.alt}
             width={selectedMedia.width}
             height={selectedMedia.height}
@@ -81,12 +85,12 @@ export function ProductMedia({ product, variant = 'showcase' }) {
 
   return (
     <figure className={`product-media product-media--${variant} product-media--${product.mediaLayout || 'diagram'}`}>
-      <div className="product-media-stage">
+      <div className="product-media-stage" style={product.mediaLayout === 'screens' && selectedMedia ? { aspectRatio: `${selectedMedia.width} / ${selectedMedia.height}` } : undefined}>
         {hasProjectCover(product.id) ? <ProjectCover projectId={product.id}>{preview}</ProjectCover> : preview}
       </div>
 
       {media.length > 1 && (
-        <div className="product-media-thumbnails" role="group" aria-label={`Choose ${product.title} preview`}>
+        <div className="product-media-thumbnails" role="group" aria-label={`Choose ${product.title} preview`} style={{ '--preview-count': media.length }}>
           {media.map((item, index) => (
             <button
               key={item.id}
@@ -103,7 +107,14 @@ export function ProductMedia({ product, variant = 'showcase' }) {
         </div>
       )}
 
-      <figcaption>{product.mediaCaption}</figcaption>
+      <figcaption>
+        {product.mediaCaption}
+        {selectedMedia?.full && !imageFailed && (
+          <a className="product-media-full" href={selectedMedia.full} target="_blank" rel="noreferrer noopener" aria-label={`View full-size ${product.title} ${selectedMedia.label} screen (opens in a new tab)`}>
+            View full-size screen <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        )}
+      </figcaption>
     </figure>
   )
 }
@@ -127,6 +138,9 @@ export default function IndependentProducts() {
   const [activeProductId, setActiveProductId] = useState(productIdFromHash)
   const activeIndex = independentProducts.findIndex((product) => product.id === activeProductId)
   const activeProduct = independentProducts[activeIndex] || independentProducts[0]
+  const tabListRef = useRef(null)
+
+  useEffect(() => { showInStrip(tabListRef.current, '[aria-selected="true"]') }, [activeProductId])
 
   useEffect(() => {
     const syncProductFromUrl = () => setActiveProductId(productIdFromHash())
@@ -166,10 +180,10 @@ export default function IndependentProducts() {
           <p className="eyebrow">Independent products · Product development</p>
           <h2 id="independent-products-title">Independent products.<br />Built for real life.</h2>
         </div>
-        <p>AI automation, a calmer job search, a personal assistant for Mac, and an AI developer toolkit. Products I design and build across mobile, desktop, and the command line.</p>
+        <p>A workspace for AI coding agents, a local development environment, mobile automation, and tools for the desktop and the command line. I design and build each one myself.</p>
       </div>
 
-      <div className="independent-product-tabs" role="tablist" aria-label="Independent products">
+      <div ref={tabListRef} className="independent-product-tabs" role="tablist" aria-label="Independent products">
         {independentProducts.map((product, index) => (
           <button
             key={product.id}
@@ -194,7 +208,7 @@ export default function IndependentProducts() {
 
       <div
         id={`independent-product-panel-${activeProduct.id}`}
-        className="independent-product-panel"
+        className={`independent-product-panel${activeProduct.mediaLayout === 'screens' ? ' has-screens' : ''}`}
         role="tabpanel"
         aria-labelledby={activeProduct.id}
         tabIndex={0}
@@ -215,7 +229,10 @@ export default function IndependentProducts() {
 
           <div className="independent-product-summary">
             <ul>{activeProduct.features.slice(0, 3).map(feature => <li key={feature}>{feature}</li>)}</ul>
-            <a className="independent-case-link" href={`/projects/${caseStudySlug(activeProduct.id)}`}>Explore the case study <span aria-hidden="true">↗</span></a>
+            <div className="independent-product-links">
+              {activeProduct.url && <a className="independent-product-visit" href={activeProduct.url} target="_blank" rel="noreferrer noopener">{activeProduct.linkLabel || 'Open the product'} <ArrowUpRight size={17} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>}
+              <a className="independent-case-link" href={`/projects/${caseStudySlug(activeProduct.id)}`}>Explore the case study <ArrowRight size={16} aria-hidden="true" /></a>
+            </div>
           </div>
           <details className="independent-product-depth">
             <summary>Engineering notes &amp; full technology stack</summary>

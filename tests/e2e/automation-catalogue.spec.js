@@ -19,6 +19,17 @@ test('catalogue starts with six service examples and progressively reveals match
   await expect(catalogue.locator('.auto-card')).toHaveCount(6)
 })
 
+test('phones start with three service examples and keep the rest one tap away', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#automations')
+  const catalogue = page.locator('#automations')
+  await expect(catalogue.locator('.auto-card')).toHaveCount(3)
+  await expect(catalogue.getByRole('status')).toHaveText('Showing 3 of 24 solution patterns')
+  await catalogue.getByRole('button', { name: 'Show 6 more patterns' }).click()
+  await expect(catalogue.locator('.auto-card')).toHaveCount(9)
+  await expect(catalogue.locator('.auto-card').nth(3)).toBeFocused()
+})
+
 test('search combines with platform filters, searches safeguards and resets empty results', async ({ page }) => {
   await page.goto('/#automations')
   const catalogue = page.locator('#automations')

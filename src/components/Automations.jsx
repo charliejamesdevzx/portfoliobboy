@@ -3,9 +3,12 @@ import { ArrowRight, CheckCircle2, Search, ShieldCheck, Zap } from 'lucide-react
 import ScrollReveal from './ScrollReveal'
 import { automationPlatforms, automationToolbox, automationWorkflows, filterAutomationWorkflows } from '../data/automationsData'
 import { requestContact } from '../lib/contactIntent'
+import { useIsMobile } from '../lib/useIsMobile'
 import './automations.css'
 
 const PAGE_SIZE = 6
+// One card fills a phone screen, so phones start with fewer of them.
+const MOBILE_FIRST_PAGE = 3
 
 const WorkflowFlow = ({ trigger, steps, outcome }) => (
   <ol className="auto-flow" aria-label="Workflow steps">
@@ -24,23 +27,24 @@ const WorkflowFlow = ({ trigger, steps, outcome }) => (
 const Automations = () => {
   const [platform, setPlatform] = useState('All')
   const [query, setQuery] = useState('')
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [extraPages, setExtraPages] = useState(0)
+  const isMobile = useIsMobile()
   const searchRef = useRef(null)
   const workflows = filterAutomationWorkflows({ platform, query })
-  const visibleWorkflows = workflows.slice(0, visibleCount)
+  const visibleWorkflows = workflows.slice(0, (isMobile ? MOBILE_FIRST_PAGE : PAGE_SIZE) + extraPages * PAGE_SIZE)
   const remaining = workflows.length - visibleWorkflows.length
   const isFiltered = platform !== 'All' || query.trim() !== ''
 
   const showMore = () => {
     const firstNewId = workflows[visibleWorkflows.length]?.id
-    setVisibleCount((count) => count + PAGE_SIZE)
+    setExtraPages((pages) => pages + 1)
     window.requestAnimationFrame(() => document.getElementById(`auto-card-${firstNewId}`)?.focus())
   }
 
   const resetFilters = () => {
     setPlatform('All')
     setQuery('')
-    setVisibleCount(PAGE_SIZE)
+    setExtraPages(0)
     searchRef.current?.focus()
   }
 
@@ -85,7 +89,7 @@ const Automations = () => {
                 value={query}
                 placeholder="Try calendar, RAG or Docker"
                 aria-controls="automation-results"
-                onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE) }}
+                onChange={(event) => { setQuery(event.target.value); setExtraPages(0) }}
               />
             </div>
           </div>
@@ -103,7 +107,7 @@ const Automations = () => {
               aria-pressed={platform === item}
               aria-controls="automation-results"
               className={platform === item ? 'is-active' : ''}
-              onClick={() => { setPlatform(item); setVisibleCount(PAGE_SIZE) }}
+              onClick={() => { setPlatform(item); setExtraPages(0) }}
             >{item}</button>
           ))}
         </div>

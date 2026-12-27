@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url'
 import { capturePortfolioEvent } from '../server/portfolioAnalytics.js'
 
-const ORIGIN = 'https://portfoliobboy.vercel.app'
+const ORIGIN = 'https://bboy.agency'
 const SOURCES = new Set(['github_actions', 'manual_check'])
 const INGEST_ORIGINS = new Set(['https://us.i.posthog.com', 'https://eu.i.posthog.com'])
 const READY = { status: 'ok', checks: { contact: 'configured', analytics: 'configured', voice: 'configured' } }
@@ -136,21 +136,27 @@ export async function probePortfolio({ fetchImpl = fetch, now = Date.now, timeou
   return [...pages, contact, analytics, health]
 }
 
-function validTelemetryConfiguration(env) {
+const hasTelemetryKey = env => typeof env.POSTHOG_PROJECT_KEY === 'string' && Boolean(env.POSTHOG_PROJECT_KEY.trim())
+
+function validTelemetryHost(env) {
   try {
-    if (typeof env.POSTHOG_PROJECT_KEY !== 'string' || !env.POSTHOG_PROJECT_KEY.trim()) return false
     const host = new URL(env.POSTHOG_API_HOST)
     return INGEST_ORIGINS.has(host.origin) && !host.username && !host.password && host.pathname === '/' && !host.search && !host.hash
   } catch { return false }
 }
 
 export async function runMonitor({ fetchImpl = fetch, capture = capturePortfolioEvent, env = process.env, log = console.log, now = Date.now, timeoutMs = 5000, captureTimeoutMs = 2000, source = 'github_actions' } = {}) {
-  if (!validTelemetryConfiguration(env)) return { ok: false, reason: 'telemetry_config', checks: [] }
+  // Without a stored key the site is still checked; only the record in PostHog
+  // is left out. A key that would go to an unknown host stops everything.
+  const recording = hasTelemetryKey(env)
+  if (recording && !validTelemetryHost(env)) return { ok: false, reason: 'telemetry_config', checks: [] }
   if (!Number.isFinite(captureTimeoutMs) || captureTimeoutMs < 1 || captureTimeoutMs > 2000) throw new Error('Invalid monitor configuration')
   const checks = await probePortfolio({ fetchImpl, now, timeoutMs, source })
   let captured = true
+  if (!recording) log('telemetry skipped no_key')
   for (const check of checks) {
     log(`${check.target} ${check.status} ${check.latency_bucket}`)
+    if (!recording) continue
     try {
       if (await deadline(() => capture('portfolio_uptime_checked', check), captureTimeoutMs) !== true) captured = false
     } catch { captured = false }

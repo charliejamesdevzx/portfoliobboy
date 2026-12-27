@@ -21,8 +21,11 @@ test('production renders all product galleries under the configured CSP', async 
     })
     await page.goto(`${origin.url}/#independent-products`)
     const showcase = page.locator('#independent-products')
-    for (const title of ['AutoFlow AI Pro', 'EasyAppy', 'BBOY', 'AgentForge', 'ContextPilot']) {
-      await showcase.getByRole('tab', { name: new RegExp(title) }).click()
+    for (const [id, title] of [
+      ['bboy-agent-hub', 'BBOY Agent Hub'], ['bboy-devstack', 'BBOY DevStack'], ['autoflow-ai-pro', 'AutoFlow AI Pro'],
+      ['easyappy', 'EasyAppy'], ['bboy-assistant', 'BBOY'], ['agentforge', 'AgentForge'], ['contextpilot', 'ContextPilot'],
+    ]) {
+      await showcase.locator(`#${id}`).click()
       await expect(showcase.getByRole('heading', { name: title, exact: true })).toBeVisible()
       for (const button of await showcase.locator('.product-media-thumbnails button').all()) {
         await button.click()
@@ -45,7 +48,7 @@ test('initial load defers game engines, music and unselected product imagery', a
   await page.locator('#independent-products').scrollIntoViewIfNeeded()
   await expect(page.locator('#independent-products img')).toBeVisible()
   expect(requests.filter(url => /three-vendor|r3f-vendor|ArcadeLobby|GameOverlay|MusicPlayer|CaseStudyPage|LabPage|youtube\.com/.test(url))).toEqual([])
-  expect(requests.filter(url => /projects\/(?:easyappy|agentforge|autoflow\/(?:welcome|copilot|studio|providers))/.test(url))).toEqual([])
+  expect(requests.filter(url => /projects\/(?:easyappy|agentforge|autoflow|bboy-devstack|bboy-agent-hub\/(?:workflow|changes|usage))/.test(url))).toEqual([])
 })
 
 test('archive media mounts on disclosure and project filters survive closing and reopening', async ({ page }) => {
@@ -106,7 +109,7 @@ test('professional hero stays readable on desktop and mobile', async ({ page }) 
   await page.setViewportSize({ width: 1440, height: 1040 })
   await page.goto('/')
   const carousel = page.getByRole('region', { name: 'Featured projects' })
-  await expect(carousel.getByRole('tab')).toHaveCount(6)
+  await expect(carousel.getByRole('tab')).toHaveCount(8)
   await expect(page.locator('.hero-identity img')).toHaveAttribute('src', '/profile-2026.png')
   await expect.poll(() => page.locator('.hero-identity img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
   await page.screenshot({ path: '/tmp/charlie-portfolio-preview/hero-desktop.png' })

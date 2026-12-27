@@ -15,7 +15,7 @@ The project intentionally remains React + Vite + Tailwind. Three.js, the arcade,
 ## Local development
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -39,19 +39,19 @@ Core portfolio content lives in `src/data/portfolioData.js`, including:
 
 Game-specific narrative content remains in `src/data/gameData.js` because it drives the dungeon experience.
 
-The hiring homepage follows the portrait and hero carousel → Zalio mobile apps → compact voice demo → three selected client case studies → independent products → about, experience and capabilities. `src/data/mobileApps.js` supplies the Zalio and Zalio Train galleries, store links and engineering case studies. Train imagery is saved simulator QA with test data. Its iOS release is awaiting App Review and Android is in internal testing, verified in the store consoles on December 11, 2026; public download buttons are withheld until release. `src/data/selectedCaseStudies.js` curates OneRide, Zalio CRM, and Alex/Hasti. Each study makes personal contribution and delivered capability visible. Outcomes describe verified functionality; no business-performance metrics are invented. The older Zalio CRM case study still uses the explicitly labelled public product website.
+The hiring homepage follows the portrait and hero carousel → mobile apps → compact voice demo → three selected client case studies → independent products → about, experience and capabilities. `src/data/mobileApps.js` supplies the Zalio, Zalio Train and Hasti Mobile galleries, links and engineering case studies. Train imagery is saved simulator QA with test data. Its iOS release is awaiting App Review and Android is in internal testing, verified in the store consoles on December 11, 2026; public download buttons are withheld until release. The Hasti Mobile screens come from an Android practice build with made-up business and leads; the app is in Google Play internal testing since December 28, 2026 and has no public store release. `src/data/selectedCaseStudies.js` curates OneRide, Zalio CRM, and Alex/Hasti. Each study makes personal contribution and delivered capability visible. Outcomes describe verified functionality; no business-performance metrics are invented. The older Zalio CRM case study still uses the explicitly labelled public product website.
 
 The full project collection lives inside the collapsed `#full-project-archive` disclosure beneath selected work. It retains the eight original case studies, twelve additional builds, thirteen Momentum systems, live product links, search, filters, and optional systems visualization. Fragment links and the command palette reveal archived destinations before scrolling or transferring focus. The older anonymous Enterprise CRM Platform record remains distinct from the named Zalio CRM case study.
 
 ## Routes, themes, and project evidence
 
-- `/` — refreshed homepage, authentic prominent portrait, manual six-project carousel, AI/voice engineering, and five independent products.
+- `/` — refreshed homepage, authentic prominent portrait, manual carousel of OneRide and the seven independent products, AI/voice engineering, and the independent products.
 - `/projects` — complete project explorer with URL-persisted search/category/technology filters.
-- `/projects/:slug` — twenty-two case studies with architecture, engineering challenges, contribution, outcomes, and clearly labelled authentic or concept media.
+- `/projects/:slug` — a case study for every project, with architecture, engineering challenges, contribution, outcomes, and clearly labelled authentic or concept media.
 - `/lab` — all nine original games behind an explicit launch control.
 - `/charlie-james-abejo-resume.pdf` — the revised two-page hiring résumé, served from `public/charlie-james-abejo-resume.pdf` in development and production. The latest CV preserves the original two-page layout, portrait and employment dates; historical source PDFs are preserved.
 
-Project data is separated into `independentProducts.js`, `selectedCaseStudies.js`, and `caseStudies.js`. AgentForge is described as a CLI; its GUI artwork is a concept. ContextPilot's proposed voice experience and AutoFlow's planned integrations are clearly distinguished from current features. Missing private app screenshots use honest explanatory diagrams rather than invented screens.
+Project data is separated into `independentProducts.js`, `selectedCaseStudies.js`, and `caseStudies.js`. BBOY Agent Hub links to its public beta on [agents.bboy.agency](https://agents.bboy.agency); BBOY DevStack is not released, so it has no link. Their pictures are real screens with demo data. AgentForge is described as a CLI; its GUI artwork is a concept. ContextPilot's proposed voice experience and AutoFlow's planned integrations are clearly distinguished from current features. Missing private app screenshots use honest explanatory diagrams rather than invented screens.
 
 The light/dark system uses semantic CSS variables, system preference, persistent manual selection, and a CSP-compatible script before first paint. Builds emit route-specific HTML metadata and a sitemap; client navigation updates titles, canonical URLs, and structured data. These static documents provide metadata rather than server-rendered React content.
 
@@ -78,6 +78,16 @@ See [the implementation and verification report](docs/portfolio-upgrade-report.m
 - Navigation, project tabs, experience accordions, arcade dialog, music controls, and form states use keyboard-accessible controls and descriptive labels.
 - Global reduced-motion rules remove nonessential animation.
 - Responsive layouts are maintained from 320px through wide desktop sizes without horizontal overflow.
+
+## Protection against tampered code
+
+`scripts/check_repository.mjs` looks for common signs of code that was slipped into a repository: a program called `init` in the main folder, code hidden far to the right of a line, programs that start during installation, editor tasks that run on their own, and build commands that start or download something unexpected. It only reads files, and it stops with an error when it finds one.
+
+- Vercel runs it before every build and installs packages with `npm ci --ignore-scripts`, so packages cannot run programs of their own (`vercel.json`).
+- GitHub runs it before anything is installed (`.github/workflows/security.yml`).
+- Run `node scripts/check_repository.mjs` yourself after pulling changes, before `npm install`, `npm run dev` or `npm run build`.
+
+It knows these signs only. It does not replace a protected `main` branch, two-factor sign-in, or reading changes before they are merged.
 
 ## Environment variables
 
@@ -119,7 +129,7 @@ These workflows use deterministic matching in `src/lib/assistantWorkflows.js`; t
 
 ## Verification
 
-Run `npm test`, `npm run test:e2e -- --project=chromium` (the complete development browser suite), and `npm run test:production`. Browser checks need `npx playwright install chromium` once. The Python checks use the standard library and verify that resume exports preserve the supplied PDF. Contact browser tests intercept requests so they do not send real email.
+Run `npm test`, `npm run test:e2e -- --project=chromium` (the complete development browser suite), and `npm run test:production`. The production suite tests the voice assistant and the visit counts only when the site is built with them: set `VITE_ELEVENLABS_AGENT_ID` to any placeholder, `VITE_PORTFOLIO_ANALYTICS_ENABLED=true` and `PORTFOLIO_BOOKING_URL` to a scheduling address before the build. The connections in those tests are faked, so no real agent or visitor count is touched. Browser checks need `npx playwright install chromium` once. The Python checks use the standard library and verify that resume exports preserve the supplied PDF. Contact browser tests intercept requests so they do not send real email.
 
 ## Recommended next content
 

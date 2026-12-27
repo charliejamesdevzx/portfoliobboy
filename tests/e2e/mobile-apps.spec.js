@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('mobile work supports screen selection, keyboard navigation and both case studies', async ({ page }) => {
+test('mobile work supports screen selection, keyboard navigation and every case study', async ({ page }) => {
   await page.goto('/#mobile-apps')
   const zalio = page.locator('#app-zalio-mobile')
   await expect(zalio.getByRole('heading', { level: 3 })).toContainText('Zalio')
@@ -11,10 +11,10 @@ test('mobile work supports screen selection, keyboard navigation and both case s
   await page.keyboard.press('Enter')
   await expect(zalio.getByRole('img')).toHaveAttribute('alt', /Menu/)
   await expect(zalio.getByRole('link', { name: /Open Zalio on App Store/ })).toHaveAttribute('href', /id6826955941/)
-  for (const [slug, count] of [['zalio-mobile', 8], ['zalio-train', 12]]) {
+  for (const [slug, count] of [['zalio-mobile', 8], ['zalio-train', 12], ['hasti-mobile', 4]]) {
     await page.goto(`/projects/${slug}`)
     await expect(page.locator('.case-study-gallery img')).toHaveCount(count)
-    await expect(page.locator('.case-study-gallery figcaption')).toContainText(slug === 'zalio-train' ? 'test data' : 'store')
+    await expect(page.locator('.case-study-gallery figcaption')).toContainText({ 'zalio-mobile': 'store', 'zalio-train': 'test data', 'hasti-mobile': 'made-up business and leads' }[slug])
   }
 })
 
@@ -42,3 +42,26 @@ for (const width of [375, 1440]) {
     }
   })
 }
+
+test('Hasti Mobile shows every screen, its status and its website', async ({ page }) => {
+  await page.goto('/#app-hasti-mobile')
+  const hasti = page.locator('#app-hasti-mobile')
+  await expect(hasti.getByRole('heading', { level: 3 })).toContainText('Hasti Mobile')
+  for (const label of ['Home', 'Pipeline', 'Leads', 'Alerts']) {
+    await hasti.getByRole('button', { name: label, exact: true }).click()
+    const image = hasti.getByRole('img')
+    await expect(image).toHaveAttribute('alt', new RegExp(label))
+    await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true)
+  }
+  await expect(hasti).toContainText(/No public store release yet/)
+  await expect(hasti.getByRole('link', { name: /Open Hasti Mobile/ })).toHaveAttribute('href', 'https://hasti.com.au/')
+})
+
+test('on a phone the row of screen names follows the arrow buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#app-zalio-train')
+  const train = page.locator('#app-zalio-train')
+  await train.getByRole('button', { name: 'Previous Zalio Train screenshot', exact: true }).click()
+  await expect(train.getByRole('button', { name: 'Sign in', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(train.getByRole('button', { name: 'Sign in', exact: true })).toBeInViewport({ ratio: 0.9 })
+})

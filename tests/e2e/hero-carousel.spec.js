@@ -21,12 +21,8 @@ test('shows the featured projects in an accessible, keyboard-operable hero carou
   const tabs = carousel.getByRole('tab')
   await expect(tabs).toHaveCount(independentProducts.length + 1)
   await expect(tabs.nth(0)).toContainText('OneRide')
-  await expect(tabs.nth(1)).toContainText('AutoFlow')
-  await expect(tabs.nth(2)).toContainText('EasyAppy')
-  await expect(tabs.nth(3)).toContainText('BBOY')
-  await expect(tabs.nth(4)).toContainText('AgentForge')
-  if (independentProducts.some((product) => product.id === 'contextpilot')) {
-    await expect(tabs.last()).toContainText('ContextPilot')
+  for (const [index, label] of ['Agent Hub', 'DevStack', 'AutoFlow', 'EasyAppy', 'BBOY', 'AgentForge', 'ContextPilot'].entries()) {
+    await expect(tabs.nth(index + 1)).toContainText(label)
   }
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
   await expect(carousel.getByTestId('oneride-preview')).toBeVisible()
@@ -34,12 +30,12 @@ test('shows the featured projects in an accessible, keyboard-operable hero carou
   await tabs.nth(0).focus()
   await page.keyboard.press('ArrowRight')
   await expect(tabs.nth(1)).toBeFocused()
-  await expect(carousel.getByRole('heading', { name: 'AutoFlow AI Pro' })).toBeVisible()
+  await expect(carousel.getByRole('heading', { name: 'BBOY Agent Hub' })).toBeVisible()
 
   await page.keyboard.press('ArrowRight')
   await expect(tabs.nth(2)).toBeFocused()
-  await expect(carousel.locator('.product-media img')).toHaveAttribute('alt', /EasyAppy/i)
-  await expect(carousel.getByRole('link', { name: 'View project details' })).toHaveAttribute('href', '#easyappy')
+  await expect(carousel.locator('.product-media img')).toHaveAttribute('alt', /DevStack/i)
+  await expect(carousel.getByRole('link', { name: 'View project details' })).toHaveAttribute('href', '#bboy-devstack')
 
   const agentForgeTab = carousel.getByRole('tab', { name: /AgentForge/ })
   await agentForgeTab.click()
@@ -50,6 +46,17 @@ test('shows the featured projects in an accessible, keyboard-operable hero carou
   await page.keyboard.press('Home')
   await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
   await expect(carousel.getByTestId('oneride-preview')).toBeVisible()
+})
+
+test('on a phone the project tabs scroll sideways and follow the chosen project', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const carousel = page.getByRole('region', { name: 'Featured projects' })
+  await carousel.getByRole('button', { name: 'Previous featured project' }).click()
+  const last = carousel.getByRole('tab', { name: /ContextPilot/ })
+  await expect(last).toHaveAttribute('aria-selected', 'true')
+  await expect(last).toBeInViewport({ ratio: 0.9 })
+  expect(await page.evaluate(() => window.scrollX)).toBe(0)
 })
 
 test('wraps carousel navigation and identifies BBOY as private', async ({ page }) => {

@@ -250,7 +250,7 @@ function CaseStudyMedia({ study }) {
     )
   }
   return (
-    <figure className={`case-study-media ${study.media === 'oneride' ? 'is-mobile-app' : ''}`}>
+    <figure className={`case-study-media${study.media === 'oneride' ? ' is-mobile-app' : ''}${study.mediaFit === 'fill' ? ' is-filled' : ''}`}>
       <div className="case-study-image">
         {study.media === 'oneride' ? <StaticOneRideScreenshot /> : failed ? (
           <div className="case-study-image-fallback" role="status"><strong>Website preview unavailable.</strong><span>Use the public product link to explore the work.</span></div>

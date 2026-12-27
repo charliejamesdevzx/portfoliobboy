@@ -2,7 +2,7 @@
 
 Report a portfolio vulnerability privately to **capstonee2@gmail.com** or use this repository's private vulnerability reporting when available. Include the affected URL, a description and safe reproduction steps. Do not post credentials, visitor messages or exploitable details in a public issue.
 
-The supported website is https://portfoliobboy.vercel.app and the current `main` branch. Security fixes are released to that branch and deployed through Vercel.
+The supported website is https://bboy.agency and the current `main` branch. Security fixes are released to that branch and deployed through Vercel.
 
 ## Maintainer checks
 

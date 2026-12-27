@@ -896,6 +896,12 @@ html[data-theme='dark'] #education.credentials-section .credential-record .crede
   font-size: 0.98rem;
 }
 
+html[data-theme='light'] #contact .contact-copy > p:nth-of-type(2),
+html[data-theme='light'] #contact .contact-details,
+html[data-theme='light'] #contact .contact-details a,
+html[data-theme='light'] #contact .contact-details span,
+html[data-theme='light'] #contact .contact-socials a { color: #285154; } /* readable on the mint background */
+
 html[data-theme='dark'] #contact .contact-path small,
 html[data-theme='dark'] #contact .contact-details,
 html[data-theme='dark'] #contact .contact-details a,
@@ -979,6 +985,9 @@ html[data-theme='dark'] #contact .form-status.success {
     padding: 17px 4px;
   }
 
+  /* Keep the accent line of the current role clear of its text. */
+  #experience .experience-item.is-featured .experience-trigger { padding-left: 14px; }
+  #experience .experience-list .experience-item.is-featured .experience-panel-inner { padding-left: 14px; }
   #experience .experience-title strong { font-size: 1.08rem; }
   #experience .experience-title > span { font-size: 0.94rem; }
   #experience .experience-meta { font-size: 0.86rem; }
@@ -999,7 +1008,10 @@ html[data-theme='dark'] #contact .form-status.success {
   }
 
   #skills .capability-tab { min-height: 52px; }
-  #skills .capability-panel .skill-cloud { grid-template-columns: minmax(0, 1fr); }
+  /* Tools as chips: a list of 18 rows filled a whole phone screen. */
+  #skills .capability-panel .skill-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  #skills .capability-panel .skill-cloud li { padding: 6px 12px; border: 1px solid var(--theme-line); border-radius: 999px; font-size: 0.88rem; }
+  #skills .capability-panel .skill-cloud li::before { display: none; }
   #skills .capability-panel-heading { gap: 10px; }
   #skills .capability-count { margin-left: auto; }
 
@@ -1008,6 +1020,20 @@ html[data-theme='dark'] #contact .form-status.success {
   #education.credentials-section .foundation-card,
   #education.credentials-section .credential-panel { padding: 22px; }
   #education .certificate-gallery { gap: 11px; }
+  /* The first certificates sit in one row to swipe through; "Show all" opens the grid. */
+  #education .certificate-gallery:not(.is-expanded) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(64%, 240px);
+    margin-inline: -20px;
+    padding: 4px 20px 12px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x proximity;
+  }
+  #education .certificate-gallery:not(.is-expanded) > * { scroll-snap-align: start; }
+  #education .credential-records.is-collapsed > .credential-record:nth-child(n + 4) { display: none; }
   #education .certificate-gallery .certificate-image-copy { padding: 11px; }
   #education .certificate-gallery .certificate-image-copy strong { font-size: 0.88rem; }
   #education .certificate-gallery .certificate-image-copy small { font-size: 0.78rem; }
@@ -1015,8 +1041,9 @@ html[data-theme='dark'] #contact .form-status.success {
   #education.credentials-section .credential-record small { font-size: 0.82rem; }
 
   #contact.contact-section { padding-block: 64px; }
-  #contact .contact-paths { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
-  #contact .contact-path { min-height: 82px; }
+  #contact .contact-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+  #contact .contact-path { min-height: 56px; padding: 12px 14px; }
+  #contact .contact-path-heading strong { font-size: 0.92rem; }
   #contact .contact-email { font-size: 1rem; }
   #contact .contact-details { display: grid; gap: 7px; }
   #contact .contact-socials { gap: 4px 12px; }

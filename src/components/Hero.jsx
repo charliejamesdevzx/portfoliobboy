@@ -61,7 +61,7 @@ const Hero = () => (
 
         <div className="hero-support-actions hero-enter hero-enter-6">
           <a className="hero-contact-link" href="#mobile-apps">
-            See the Zalio apps <ArrowDown size={14} aria-hidden="true" />
+            See the mobile apps <ArrowDown size={14} aria-hidden="true" />
           </a>
           <a className="hero-contact-link" href="#contact">
             <Mail size={16} aria-hidden="true" /> Let&apos;s work together <ArrowDown size={14} aria-hidden="true" />

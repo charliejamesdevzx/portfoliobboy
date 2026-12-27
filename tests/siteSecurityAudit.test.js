@@ -31,7 +31,7 @@ function deployment({ badFont = false, exposedOrigin = false, badCors = false, b
 
 test('live security audit verifies headers and origins without sending visitor data', async () => {
   const { fetcher, calls } = deployment()
-  const report = await auditSiteSecurity('https://portfoliobboy.vercel.app', fetcher)
+  const report = await auditSiteSecurity('https://bboy.agency', fetcher)
   assert.equal(report.passed, true)
   assert.equal(report.checks.length, 17)
   assert.ok(report.checks.some(check => check.path === '/api/health' && check.status === 200))
@@ -40,7 +40,7 @@ test('live security audit verifies headers and origins without sending visitor d
 
 test('live security audit detects stale immutable fonts and permissive preflights', async () => {
   for (const options of [{ badFont: true }, { exposedOrigin: true }, { badCors: true }, { badHealth: true }]) {
-    const report = await auditSiteSecurity('https://portfoliobboy.vercel.app', deployment(options).fetcher)
+    const report = await auditSiteSecurity('https://bboy.agency', deployment(options).fetcher)
     assert.equal(report.passed, false)
   }
 })

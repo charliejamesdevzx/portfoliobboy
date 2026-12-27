@@ -72,6 +72,7 @@
 .vs-accent.is-active .vs-accent-code { background: var(--mint); color: var(--ink); }
 .vs-accent-name { min-width: 0; font-size: 0.86rem; font-weight: 650; line-height: 1.25; }
 .vs-accent-suffix { color: var(--vs-muted); font-weight: 500; }
+.vs-accent.is-active .vs-accent-suffix { color: var(--paper); }
 
 /* Stage: what is selected, then the player. */
 .vs-stage { padding: clamp(16px, 2.4vw, 24px); border: 1px solid var(--vs-line); border-radius: 18px; background: rgba(6, 26, 27, 0.55); }

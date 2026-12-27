@@ -15,7 +15,7 @@
 .oneride-step-list { display: grid; gap: 8px; margin: 24px 0; }
 .oneride-step-list button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 12px 14px; border: 1px solid #426663; border-radius: 12px; background: #103336; color: #f3f0e9; font: inherit; font-size: .85rem; text-align: left; cursor: pointer; }
 .oneride-step-list button > span:first-child { color: #a1f5de; font: .76rem monospace; }
-.oneride-step-list button > span:last-child { margin-left: auto; }
+.oneride-step-list button > svg:last-child { flex-shrink: 0; margin-left: auto; }
 .oneride-step-list button[aria-pressed='true'] { border-color: #67e0c1; background: #1d4b48; }
 .oneride-step-list button:hover { border-color: #a1f5de; }
 .oneride-step-list button:focus-visible, .oneride-story a:focus-visible { outline: 3px solid #67e0c1; outline-offset: 4px; }

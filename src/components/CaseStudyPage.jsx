@@ -15,7 +15,7 @@ function ScreenshotGallery({ study }) {
 
   return (
     <figure className="case-study-gallery">
-      <div className="case-study-gallery-grid">
+      <div className={`case-study-gallery-grid${screenshots.length % 4 === 0 ? ' is-by-four' : ''}`}>
         {screenshots.map((screen) => {
           const failed = failedIds.includes(screen.id)
           return (
@@ -34,6 +34,9 @@ function ScreenshotGallery({ study }) {
                 <img
                   src={screen.src}
                   alt={screen.alt}
+                  width={screen.width}
+                  height={screen.height}
+                  style={screen.frame ? { aspectRatio: screen.frame, objectFit: 'cover' } : undefined}
                   loading="lazy"
                   decoding="async"
                   onError={() => setFailedIds((ids) => (ids.includes(screen.id) ? ids : [...ids, screen.id]))}
@@ -105,7 +108,7 @@ function ArchitectureDiagram({ study }) {
               <h3>{flow.label}</h3>
               <ol aria-label={`${flow.label} sequence`}>
                 {flow.stages.map((stage, index) => (
-                  <li key={stage}>
+                  <li key={`${index}-${stage}`}>
                     <span>{stage}</span>
                     {index < flow.stages.length - 1 && <ChevronRight className="case-study-flow-arrow" size={17} aria-hidden="true" />}
                   </li>
@@ -117,7 +120,7 @@ function ArchitectureDiagram({ study }) {
       )}
       {components.length > 0 && (
         <div className="case-study-components">
-          <h3>Documented system components</h3>
+          <h3>Main parts</h3>
           <ul>
             {components.map((component) => <li key={component}>{component}</li>)}
           </ul>
@@ -139,7 +142,7 @@ function CaseStudyVisual({ study }) {
         <strong>{study.title}</strong>
         <ul>{toList(study.architecture).slice(0, 4).map((component) => <li key={component}>{component}</li>)}</ul>
       </div>
-      <figcaption>Architecture summary from the project record · no interface screenshot supplied.</figcaption>
+      <figcaption>The main parts of the system · No public screenshots of this project</figcaption>
     </figure>
   )
 }
@@ -173,6 +176,8 @@ export default function CaseStudyPage({ slug, study: providedStudy }) {
   const nextStudy = caseStudies[(studyIndex + 1) % caseStudies.length]
   const featureList = toList(study.workflows)
   const currentCapabilities = study.slug === 'contextpilot'
+  // The first link that opens the product itself, not just a page about the client.
+  const productLink = study.links.find((link) => !link.about)
 
   return (
     <article className="case-study-page" aria-labelledby="case-study-title" data-case-study={study.slug}>
@@ -195,7 +200,13 @@ export default function CaseStudyPage({ slug, study: providedStudy }) {
               <span className="case-study-status"><span aria-hidden="true" />{study.status}</span>
             </div>
             <div className="case-study-hero-actions">
-              <a className="case-study-button case-study-button-primary" href={study.story ? '#oneride-walkthrough' : '/projects'}>{study.story ? 'Explore the customer app' : 'Explore my work'} <ArrowRight size={16} aria-hidden="true" /></a>
+              {study.story ? (
+                <a className="case-study-button case-study-button-primary" href="#oneride-walkthrough">Explore the customer app <ArrowRight size={16} aria-hidden="true" /></a>
+              ) : productLink ? (
+                <a className="case-study-button case-study-button-primary" href={productLink.href} target="_blank" rel="noreferrer noopener">{productLink.label} <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
+              ) : (
+                <a className="case-study-button case-study-button-primary" href="/projects">Explore my work <ArrowRight size={16} aria-hidden="true" /></a>
+              )}
               <a className="case-study-button case-study-button-secondary" href="/#contact">Discuss a similar project</a>
             </div>
             <ShortlistButton slug={study.slug} />
@@ -223,7 +234,7 @@ export default function CaseStudyPage({ slug, study: providedStudy }) {
           <section className="case-study-section case-study-architecture" aria-labelledby="case-study-architecture-title">
             <p className="case-study-section-index">03 / System design</p>
             <h2 id="case-study-architecture-title">Architecture</h2>
-            <p>Component summary based on the documented project stack. The flow rows show only relationships described for this system.</p>
+            <p>{study.architectureFlows?.length ? 'How the main parts work together, step by step.' : 'What the system is made of.'}</p>
             <ArchitectureDiagram study={study} />
             <ul className="case-study-stack" aria-label="Technology stack">
               {study.stack.map((technology) => <li key={technology}>{technology}</li>)}
@@ -252,7 +263,7 @@ export default function CaseStudyPage({ slug, study: providedStudy }) {
               <section className="case-study-section case-study-proposed" aria-labelledby="contextpilot-proposed-title">
                 <p className="case-study-section-index">Proposed direction</p>
                 <h2 id="contextpilot-proposed-title">Proposed Voice AI Agents</h2>
-                <p>This is a proposed experience. These voice capabilities are not presented as current shipped features.</p>
+                <p>These voice features are an idea for a later version. They are not in the product today.</p>
                 <ul>{study.proposedFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul>
               </section>
             </>
@@ -287,7 +298,6 @@ export default function CaseStudyPage({ slug, study: providedStudy }) {
             <div>
               <p className="case-study-section-index">Continue exploring</p>
               <h2 id="case-study-links-title">Relevant links</h2>
-              <p>Public demos and repositories are linked when a shareable URL is available.</p>
             </div>
             <div className="case-study-link-list">
               {study.links.length ? study.links.map((link) => (
@@ -295,7 +305,7 @@ export default function CaseStudyPage({ slug, study: providedStudy }) {
                   {link.label} <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               )) : (
-                <p className="case-study-no-public-link"><LockKeyhole size={15} aria-hidden="true" /> No public demo or repository link is provided.</p>
+                <p className="case-study-no-public-link"><LockKeyhole size={15} aria-hidden="true" /> There is no public link for this project.</p>
               )}
               {study.proof && <p className="case-study-proof-note">{study.proof}</p>}
             </div>

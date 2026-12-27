@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolveEntryBundle, probePortfolio, runMonitor } from '../scripts/monitor_portfolio_health.mjs'
 
-const ORIGIN = 'https://portfoliobboy.vercel.app'
+const ORIGIN = 'https://bboy.agency'
 const ENV = { POSTHOG_PROJECT_KEY: 'phc_test_only', POSTHOG_API_HOST: 'https://us.i.posthog.com' }
 const HTML = '<script type="module" crossorigin src="/assets/index-a1B2_-3.js"></script>'
 const READY = { status: 'ok', checks: { contact: 'configured', analytics: 'configured', voice: 'configured' } }
@@ -174,12 +174,26 @@ test('oversized homepage/health bodies are rejected without further unsafe reque
   }
 })
 
-test('missing telemetry configuration fails visibly before making site requests', async () => {
-  for (const env of [{}, { ...ENV, POSTHOG_API_HOST: 'https://evil.example' }, { ...ENV, POSTHOG_API_HOST: 'https://us.i.posthog.com/?secret=value' }]) {
+test('a telemetry key for an unknown host fails visibly before making site requests', async () => {
+  for (const env of [{ ...ENV, POSTHOG_API_HOST: 'https://evil.example' }, { ...ENV, POSTHOG_API_HOST: 'https://us.i.posthog.com/?secret=value' }]) {
     const { calls, fetchImpl } = deployment()
     const result = await runMonitor({ env, fetchImpl, log: () => {} })
     assert.deepEqual(result, { ok: false, reason: 'telemetry_config', checks: [] })
     assert.equal(calls.length, 0)
+  }
+})
+
+test('without a telemetry key the site is still checked and only the record is skipped', async () => {
+  for (const env of [{}, { POSTHOG_PROJECT_KEY: '' }, { POSTHOG_PROJECT_KEY: '  ', POSTHOG_API_HOST: ENV.POSTHOG_API_HOST }]) {
+    const lines = []
+    const capture = () => assert.fail('nothing may be recorded without a key')
+    const result = await runMonitor({ env, fetchImpl: deployment().fetchImpl, capture, log: line => lines.push(line) })
+    assert.equal(result.ok, true)
+    assert.equal(result.checks.length, 5)
+    assert.equal(lines[0], 'telemetry skipped no_key')
+    const outage = await runMonitor({ env, fetchImpl: async () => { throw new Error('private') }, capture, log: () => {} })
+    assert.equal(outage.ok, false)
+    assert.ok(outage.checks.every(check => check.status === 'down'))
   }
 })
 

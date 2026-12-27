@@ -60,5 +60,14 @@
       "ios": "Waiting for Review, version 1.0, build 15 (App Store Connect)",
       "android": "Internal testing Active; Production Inactive (Google Play Console)"
     }
+  },
+  "hasti": {
+    "source": "Android practice build of the app",
+    "note": "Made-up business, people and amounts; captured December 2026.",
+    "releaseVerification": {
+      "date": "2026-12-28",
+      "ios": "Simulator only; not submitted to App Store Connect",
+      "android": "Internal testing on Google Play; no public release"
+    }
   }
 }

@@ -1,13 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { independentProducts } from '../data/independentProducts'
 import { oneRidePreview } from '../data/productPreviewData'
 import { selectedCaseStudies } from '../data/selectedCaseStudies'
 import { ProductMedia } from './IndependentProducts'
 import { OneRidePhonePreview } from './ProductStudioPreview'
+import { showInStrip } from '../lib/showInStrip.js'
 import './hero-project-carousel.css'
 
 const PRODUCT_ORDER = [
+  { id: 'bboy-agent-hub', label: 'Agent Hub' },
+  { id: 'bboy-devstack', label: 'DevStack' },
   { id: 'autoflow-ai-pro', label: 'AutoFlow' },
   { id: 'easyappy', label: 'EasyAppy' },
   { id: 'bboy-assistant', label: 'BBOY' },
@@ -56,6 +59,9 @@ function HeroProjectCarousel() {
   const [direction, setDirection] = useState('next')
   const activeSlide = featuredSlides[activeIndex] || featuredSlides[0]
   const activeTabId = `hero-featured-tab-${activeSlide.id}`
+  const tabListRef = useRef(null)
+
+  useEffect(() => { showInStrip(tabListRef.current, '[aria-selected="true"]') }, [activeIndex])
 
   const moveTo = (index) => {
     setDirection(index < activeIndex ? 'previous' : 'next')
@@ -102,7 +108,7 @@ function HeroProjectCarousel() {
         </div>
       </div>
 
-      <div className="hero-project-tabs" role="tablist" aria-label="Featured projects" aria-orientation="horizontal">
+      <div ref={tabListRef} className="hero-project-tabs" role="tablist" aria-label="Featured projects" aria-orientation="horizontal">
         {featuredSlides.map((slide, index) => (
           <button
             key={slide.id}

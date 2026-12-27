@@ -182,7 +182,12 @@ export default function PortfolioAssistant() {
 
   const closePanel = useCallback((restoreFocus = true) => {
     setOpen(false)
-    if (restoreFocus) window.setTimeout(() => launcherRef.current?.focus(), 0)
+    if (!restoreFocus) return
+    window.setTimeout(() => {
+      // Back to the launcher, unless the visitor already chose something else.
+      const focused = document.activeElement
+      if (!focused || focused === document.body || focused.closest('.alex-root')) launcherRef.current?.focus()
+    }, 0)
   }, [])
 
   return (

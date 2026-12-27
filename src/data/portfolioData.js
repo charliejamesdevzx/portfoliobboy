@@ -12,7 +12,7 @@ export const profile = {
   phoneHref: 'tel:+639856122843',
   github: 'https://github.com/charliejamesdevzx',
   linkedin: 'https://www.linkedin.com/in/charlie-james-abejo-2b625a3a5/',
-  portfolio: 'https://portfoliobboy.vercel.app',
+  portfolio: 'https://bboy.agency',
 }
 
 export const resumeUrl = '/charlie-james-abejo-resume.pdf'
@@ -278,11 +278,12 @@ export const momentumSystems = [
   },
   {
     id: 'hasti-client',
-    title: 'Hasti Client App',
-    type: 'Native iOS & Android client app',
+    title: 'Hasti Mobile',
+    type: 'Native Android & iOS client app',
     categories: ['Platforms', 'CRM'],
-    status: 'Private client app',
+    status: 'In internal testing',
     statusTone: 'private',
+    caseStudy: '/projects/hasti-mobile',
     summary:
       'A native app where Hasti customers follow their leads, conversations, appointments, and weekly results, with role-controlled screens for staff.',
     contribution:
@@ -470,12 +471,14 @@ export const experiences = [
     summary:
       'Continue project-based client delivery while developing independent AI, desktop, and mobile products at distinct stages.',
     achievements: [
+      'Designed, built and released BBOY Agent Hub, a free desktop workspace for AI coding agents, now in public beta for macOS, Windows and Linux.',
+      'Built BBOY DevStack, a local development environment for the Mac with runtimes, databases, snapshots and a database for every Git branch; not released yet.',
       'Built EasyAppy, a local-first macOS job-application tracker with interview planning and optional read-only Gmail OAuth.',
       'Developed AgentForge as a TypeScript developer/AI workflow toolkit and BBOY as a native macOS AI assistant, currently at version 0.7.0.',
       'Develop AutoFlow AI Pro as an in-development mobile productivity and automation product with planned integrations.',
       'Delivered personal and client products including G2 POS, ReflectiCSS, Study Pulse, and responsive websites and portfolios.',
     ],
-    stack: ['TypeScript', 'React Native', 'Expo', 'Electron', 'Swift', 'AppKit', 'Node.js', 'Gmail API'],
+    stack: ['TypeScript', 'React Native', 'Expo', 'Rust', 'Tauri', 'Electron', 'Swift', 'AppKit', 'Node.js', 'Gmail API'],
   },
   {
     role: 'Full-Stack Developer',
@@ -765,10 +768,10 @@ const additionalFeaturedProjects = [
     eyebrow: 'ASCB · Student feedback platform',
     overview: 'A student feedback platform for ASCB with office-specific moderation workflows, audit records, reports, and email notifications.',
     context: 'ASCB needs student feedback workflows with weekly submission limits and moderation tailored to administrative offices.',
-    implementation: 'React 19, TypeScript, and Vite work with a Go and Gin API backed by PostgreSQL. JWT authentication, SMTP/Brevo email, and Vercel, Railway, and GitHub Actions are in the supplied stack.',
+    implementation: 'React 19, TypeScript, and Vite work with a Go and Gin API backed by PostgreSQL. Sign-in uses JWT, email goes out through SMTP and Brevo, and deployment uses Vercel, Railway and GitHub Actions.',
     architecture: ['React 19 + TypeScript + Vite', 'Go + Gin API', 'PostgreSQL', 'JWT authentication', 'SMTP + Brevo email', 'Vercel + Railway', 'GitHub Actions'],
     features: ['Student feedback with weekly limits', 'Office-specific Admin, Registrar, and Finance moderation', 'Audit trail', 'Reports', 'Email notifications'],
-    engineering: 'The supplied workflow includes weekly feedback limits, office-specific Admin, Registrar, and Finance moderation, audit records, reporting, and email notifications.',
+    engineering: 'Each piece of feedback has to reach the right office. Admin, Registrar and Finance moderate their own, with weekly limits, audit records, reports and email notifications.',
     delivered: 'ASCB student feedback intake and office-specific Admin, Registrar, and Finance moderation with audit, reports, and email workflows.',
     stack: ['React 19', 'TypeScript', 'Vite', 'Go', 'Gin', 'PostgreSQL', 'JWT', 'SMTP', 'Brevo', 'Vercel', 'Railway', 'GitHub Actions'],
     sourceVisibility: 'not-linked',
@@ -866,8 +869,9 @@ export const skillGroups = [
     title: 'Desktop & macOS',
     summary: 'Local desktop tools with explicit boundaries between the interface, runtime, credentials, and device data.',
     useCases: ['Native macOS assistants', 'Local-first workspaces', 'Developer tooling'],
-    skills: ['Electron', 'Swift', 'AppKit', 'WebKit', 'macOS Keychain', 'Gmail OAuth', 'Electron safeStorage', 'Guarded IPC', 'Rust', 'WebAssembly', 'whisper.cpp', 'Apple Speech'],
+    skills: ['Tauri', 'Electron', 'Swift', 'AppKit', 'WebKit', 'macOS Keychain', 'Gmail OAuth', 'Electron safeStorage', 'Guarded IPC', 'Rust', 'WebAssembly', 'whisper.cpp', 'Apple Speech'],
     evidence: [
+      { label: 'BBOY Agent Hub desktop workspace', href: '/projects/bboy-agent-hub', status: 'Free public beta · Tauri and Rust · Private source' },
       { label: 'BBOY native macOS assistant', href: '/projects/bboy', status: 'Personal macOS app · Private source' },
       { label: 'ContextPilot local tooling', href: '/projects/contextpilot', status: 'Current context tools · Voice experience proposed' },
     ],

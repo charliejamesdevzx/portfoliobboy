@@ -26,9 +26,10 @@ const About = () => (
             synchronization. That engagement ran from June through September 2026.
           </p>
           <p>
-            I&apos;m also building independent products: AutoFlow AI Pro is in development with planned integrations;
-            EasyAppy is a local-first Mac application; AgentForge is a TypeScript developer and AI workflow toolkit;
-            and BBOY is a native macOS AI assistant at version 0.7.0.
+            I also build my own products. BBOY Agent Hub, a free workspace for AI coding agents, is in public beta, and
+            BBOY DevStack sets up local web projects on a Mac. Others are EasyAppy, a local-first Mac app for job
+            applications; AgentForge, a TypeScript toolkit for AI workflows; BBOY, a native macOS assistant; and
+            AutoFlow AI Pro, which is still in development.
           </p>
           <a href={`mailto:${profile.email}`} className="text-link">
             Discuss a role or project <ArrowUpRight size={17} aria-hidden="true" />
