@@ -2,10 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
+import { createRenderServer } from './helpers/renderServer.js'
 
 const withServer = async (run) => {
-  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false } })
+  const server = await createRenderServer()
   try {
     await run(server)
   } finally {

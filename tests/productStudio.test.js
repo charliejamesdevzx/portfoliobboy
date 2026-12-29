@@ -1,15 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
+import { createRenderServer } from './helpers/renderServer.js'
 
 const renderApp = async () => {
-  const server = await createServer({
-    configFile: resolve(process.cwd(), 'vite.config.js'),
-    server: { middlewareMode: true, hmr: false },
-  })
+  const server = await createRenderServer()
 
   try {
     const { default: App } = await server.ssrLoadModule('/src/App.jsx')

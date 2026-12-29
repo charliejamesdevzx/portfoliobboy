@@ -1,6 +1,6 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { createServer } from 'vite'
+import { createRenderServer } from './helpers/renderServer.js'
 import { buildVoiceEvidenceContext } from '../src/lib/voiceEvidence.js'
 import { assessRole } from '../src/lib/assistantWorkflows.js'
 import { createElement } from 'react'
@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 
 let server, answerQuestion, answerSuggestion
 before(async () => {
-  server = await createServer({ envDir: 'tests', server: { middlewareMode: true, hmr: false, ws: false } })
+  server = await createRenderServer({ envDir: 'tests' })
   ;({ answerQuestion, answerSuggestion } = await server.ssrLoadModule('/src/lib/assistantAnswers.js'))
 })
 after(async () => { await server?.close() })
