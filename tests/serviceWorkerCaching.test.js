@@ -10,7 +10,7 @@ function worker({ cached, initialKeys = [], fetch = async () => new Response('ne
   const caches = { open: async () => cache, keys: async () => [], delete: async () => {} }
   const self = { location: { origin: 'https://portfolio.example' }, addEventListener: (name, fn) => { events[name] = fn }, skipWaiting: () => { skipped++ }, registration: {}, clients: { claim: async () => {} } }
   runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), {
-    self, caches, fetch, URL, Response, Request, AbortController,
+    self, caches, fetch, URL, Response, Request, Headers, AbortController,
     setTimeout: (fn, ms) => { timers.set(fn, ms); return fn }, clearTimeout: id => timers.delete(id),
   })
   function send(request, preloadResponse) {
@@ -113,5 +113,62 @@ test('hashed bundle cache hits avoid the network and APIs stay outside offline c
     const event = w.send(new Request(`https://portfolio.example${path}`))
     assert.equal(event.result, undefined)
     assert.equal(event.lifetime.length, 0)
+  }
+})
+
+test('cached voice clips serve only the requested audio bytes without a network connection', async () => {
+  const url = 'https://portfolio.example/assets/voice-abc123.mp3'
+  for (const [range, expectedRange, bytes] of [
+    ['bytes=0-0', '0-0', [0]],
+    ['bytes=1-3', '1-3', [1, 2, 3]],
+    ['bytes=3-', '3-4', [3, 255]],
+    ['bytes=-2', '3-4', [3, 255]],
+    ['bytes=4-99', '4-4', [255]],
+    ['bytes=-99', '0-4', [0, 1, 2, 3, 255]],
+  ]) {
+    const cached = new Response(new Uint8Array([0, 1, 2, 3, 255]), { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': '5' } })
+    let requests = 0
+    const w = worker({ cached, fetch: async () => { requests++; throw new Error('offline') } })
+    const response = await w.send(new Request(url, { headers: { Range: range } })).result
+    assert.equal(response.status, 206, range)
+    assert.equal(response.headers.get('Content-Range'), `bytes ${expectedRange}/5`)
+    assert.equal(response.headers.get('Content-Length'), String(bytes.length))
+    assert.equal(response.headers.get('Content-Type'), 'audio/mpeg')
+    assert.equal(response.headers.get('Accept-Ranges'), 'bytes')
+    assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], bytes)
+    assert.equal(requests, 0)
+    assert.equal(w.writes, 0)
+  }
+})
+
+test('unsatisfiable audio ranges report the full length', async () => {
+  for (const range of ['bytes=5-', 'bytes=-0']) {
+    const w = worker({ cached: new Response('voice', { headers: { 'Content-Type': 'audio/mpeg' } }) })
+    const response = await w.send(new Request('https://portfolio.example/assets/clip.mp3', { headers: { Range: range } })).result
+    assert.equal(response.status, 416)
+    assert.equal(response.headers.get('Content-Range'), 'bytes */5')
+    assert.equal(await response.text(), '')
+  }
+})
+
+test('a cold cache and complex audio ranges preserve the original request and never cache a partial response', async () => {
+  const url = 'https://portfolio.example/assets/clip.mp3'
+  for (const [headers, extra] of [
+    [{ Range: 'bytes=1-2' }, null],
+    [{ Range: 'bytes=1-2', 'If-Range': '"v1"' }, {}],
+    [{ Range: 'bytes=1-2,4-5' }, {}],
+    [{ Range: 'bytes=4-1' }, {}],
+    [{ Range: 'bytes=1-2' }, { 'Content-Encoding': 'gzip' }],
+  ]) {
+    const request = new Request(url, { headers })
+    const cached = extra && new Response('voice', { headers: { 'Content-Type': 'audio/mpeg', ...extra } })
+    const w = worker({ cached, fetch: async received => {
+      assert.equal(received, request)
+      return new Response('origin', { status: 206 })
+    } })
+    const event = w.send(request)
+    assert.equal(await (await event.result).text(), 'origin')
+    await Promise.all(event.lifetime)
+    assert.equal(w.writes, 0)
   }
 })

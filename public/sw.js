@@ -46,10 +46,37 @@ async function store(cache, request, response, limit, preserveShell = false) {
     await Promise.all(runtimeKeys.slice(0, Math.max(0, runtimeKeys.length - limit)).map(key => cache.delete(key)))
   } catch { /* Private mode, quota limits, or storage eviction. */ }
 }
+// CacheStorage matches the whole clip even when a player asks for a byte range.
+// Leave conditional, multipart and encoded ranges to the server.
+async function cachedAudioRange(request, cached) {
+  if (request.headers.has('If-Range') || cached.headers.has('Content-Encoding')) return
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('Range'))
+  if (!match || (!match[1] && !match[2])) return
+  const [, first, last] = match
+  if (first && last && Number(last) < Number(first)) return
+
+  const clip = await cached.blob()
+  const start = first ? Number(first) : Math.max(0, clip.size - Number(last))
+  const end = first && last ? Math.min(Number(last), clip.size - 1) : clip.size - 1
+  if (start >= clip.size) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${clip.size}` } })
+  }
+  const headers = new Headers(cached.headers)
+  headers.set('Accept-Ranges', 'bytes')
+  headers.set('Content-Range', `bytes ${start}-${end}/${clip.size}`)
+  headers.set('Content-Length', String(end - start + 1))
+  headers.delete('Content-Digest')
+  headers.delete('Transfer-Encoding')
+  return new Response(clip.slice(start, end + 1), { status: 206, headers })
+}
 async function cacheFirst(request, cacheName, event) {
   const cache = await caches.open(cacheName)
   const cached = await cache.match(request)
-  if (cached) return cached
+  if (cached) {
+    if (!request.headers.has('Range') || !/^audio\//i.test(cached.headers.get('Content-Type'))) return cached
+    const partial = await cachedAudioRange(request, cached)
+    if (partial) return partial
+  }
   const response = await fetch(request)
   event.waitUntil(store(cache, request, response, 100))
   return response
