@@ -31,7 +31,7 @@ import {
 } from 'lucide-react'
 import { featuredProjects, navigation, profile, resumeUrl } from '../data/portfolioData'
 import { caseStudySlug } from '../data/routeMetadata'
-import { navigatePortfolio } from '../lib/portfolioRoute'
+import { navigatePortfolio, returnToTop } from '../lib/portfolioRoute'
 import { revealSection } from '../lib/sectionNavigation'
 
 const SECTION_ICONS = {
@@ -209,7 +209,7 @@ export default function CommandPalette({ open, onClose }) {
         label: 'Back to top',
         hint: 'Return to the hero',
         icon: ArrowUp,
-        run: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+        run: returnToTop,
       },
     ]
   }, [goTo])

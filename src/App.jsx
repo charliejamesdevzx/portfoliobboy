@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUp, Loader2, Music2 } from 'lucide-react'
 import { prefetchProps } from './lib/prefetch'
 import { revealSection } from './lib/sectionNavigation'
-import { usePortfolioRoute } from './lib/portfolioRoute'
+import { returnToTop, usePortfolioRoute } from './lib/portfolioRoute'
 import { updateRouteMetadata } from './lib/routeMetadata'
 import CommandPalette from './components/CommandPalette'
 import UpdateBanner from './components/UpdateBanner'
@@ -310,7 +310,7 @@ function App() {
       <button
         type="button"
         className={`back-to-top ${showTop ? 'is-visible' : ''}`}
-        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
+        onClick={returnToTop}
         aria-label="Back to top"
         aria-hidden={showTop ? undefined : 'true'}
         tabIndex={showTop ? 0 : -1}

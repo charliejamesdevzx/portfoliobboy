@@ -100,4 +100,5 @@ test('back to top respects reduced motion without an animated scroll', async ({ 
   expect(await page.evaluate(() => window.lastScrollRequest?.behavior)).toBe('instant')
   await page.clock.runFor(600)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await expect(page.getByRole('main')).toBeFocused()
 })
