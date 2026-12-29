@@ -121,9 +121,13 @@ test('a visitor farewell ends the call immediately, while mentioning goodbye kee
     })
   })
   await expect(page.locator('.live-agent-status')).toHaveText('Listening… go ahead')
-  connection.send(JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: "Don't say goodbye yet", event_id: 1 } }))
-  await expect(page.locator('.live-agent-status')).toHaveText('Listening… go ahead')
-  connection.send(JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: 'Thank you, goodbye Alex!', event_id: 2 } }))
+  const mentions = ["Don't say goodbye yet", 'End this call?', '“goodbye”']
+  for (const [index, message] of mentions.entries()) {
+    connection.send(JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: message, event_id: index + 1 } }))
+    await expect(page.getByRole('log', { name: /transcript/i })).toContainText(message)
+    await expect(page.locator('.live-agent-status')).toHaveText('Listening… go ahead')
+  }
+  connection.send(JSON.stringify({ type: 'user_transcript', user_transcription_event: { user_transcript: 'Thank you, goodbye Alex!', event_id: mentions.length + 1 } }))
   await expect(page.locator('.live-agent-status')).toHaveText('Conversation ended. Thanks for stopping by!')
   await expect.poll(() => closed).toBe(true)
   await expect.poll(() => page.evaluate(() => window.__voiceTracks.every(track => track.readyState === 'ended'))).toBe(true)

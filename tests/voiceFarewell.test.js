@@ -8,7 +8,13 @@ test('recognises a visitor ending a voice conversation', () => {
   }
 })
 
-test('keeps the call open for questions, negations and quoted farewells', () => {
+test('keeps the call open when punctuation distinguishes a question or quotation from a command', () => {
+  for (const message of ['End this call?', 'Goodbye？', 'Bye?!', '¿Goodbye?', 'Goodbye؟', '“goodbye”', '"End the conversation."', "Thanks, 'bye'."]) {
+    assert.equal(isVoiceFarewell(message), false, message)
+  }
+})
+
+test('keeps the call open for negations and mentions of a farewell', () => {
   for (const message of [null, '', 'Do not say goodbye yet', "Don't end this call", 'Can you say goodbye in French?', 'The goodbye button is hidden', 'I said goodbye to my old job', 'Bye the way, show me your projects', 'Please explain how an end call tool works']) {
     assert.equal(isVoiceFarewell(message), false, String(message))
   }
