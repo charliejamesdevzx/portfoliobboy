@@ -2,11 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
-import { resolve } from 'node:path'
+import { createRenderServer } from './helpers/renderServer.js'
 
 test('the closed homepage archive keeps its navigation targets without mounting media', async () => {
-  const server = await createServer({ configFile: resolve('vite.config.js'), server: { middlewareMode: true, hmr: false, ws: false } })
+  const server = await createRenderServer()
   try {
     const { default: ProjectCollection } = await server.ssrLoadModule('/src/components/ProjectCollection.jsx')
     const { default: Projects } = await server.ssrLoadModule('/src/components/Projects.jsx')

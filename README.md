@@ -147,6 +147,8 @@ npm run test:production
 
 The production browser suite builds into `dist-playwright/` with a placeholder voice agent, simulated analytics and a test scheduler. It starts its own preview on `127.0.0.1:4173`. Stop any other preview on that port first. No voice credentials or scheduling account are required. The tests intercept contact submissions and use fake microphone input. For deployment, `npm run build` still writes to `dist/` using your normal configuration.
 
+For Node tests that render React components, use [createRenderServer](tests/helpers/renderServer.js) and close the server after each suite. Its separate Vite cache lets you keep the development server running during `npm test`.
+
 The Python checks use the standard library and verify that resume exports preserve the supplied PDF.
 
 ## Recommended next content

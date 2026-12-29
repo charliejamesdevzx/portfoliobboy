@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
+import { createRenderServer } from './helpers/renderServer.js'
 
 test('voice studio offers eight inline accent previews and discloses AI voices', async () => {
   // envDir points at a folder with no .env files, so a developer's local
   // agent ID cannot change what this test renders.
-  const server = await createServer({ envDir: 'tests', server: { middlewareMode: true, hmr: false, ws: false } })
+  const server = await createRenderServer({ envDir: 'tests' })
   try {
     const { default: VoiceAgentDemo } = await server.ssrLoadModule('/src/components/VoiceAgentDemo.jsx')
     const html = renderToStaticMarkup(createElement(VoiceAgentDemo))
@@ -31,7 +31,7 @@ test('voice studio offers eight inline accent previews and discloses AI voices',
 })
 
 test('Alex answers locally from portfolio data with honest fallbacks and route-safe links', async () => {
-  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false } })
+  const server = await createRenderServer()
   try {
     const { answerQuestion, suggestedQuestions } = await server.ssrLoadModule('/src/lib/assistantAnswers.js')
     const { profile } = await server.ssrLoadModule('/src/data/portfolioData.js')
@@ -53,7 +53,7 @@ test('Alex answers locally from portfolio data with honest fallbacks and route-s
 })
 
 test('projects expose search and label the initial AutoFlow concept preview', async () => {
-  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false } })
+  const server = await createRenderServer()
   try {
     const { default: Projects } = await server.ssrLoadModule('/src/components/Projects.jsx')
     // The full /projects view lists every case study, including AutoFlow.

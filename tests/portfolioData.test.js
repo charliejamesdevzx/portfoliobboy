@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
+import { createRenderServer } from './helpers/renderServer.js'
 import * as portfolioData from '../src/data/portfolioData.js'
 import {
   aiCapabilityRibbon,
@@ -33,10 +33,7 @@ import { mobileApps } from '../src/data/mobileApps.js'
 import { getCaseStudyBySlug } from '../src/data/caseStudies.js'
 
 const renderConsumers = async () => {
-  const server = await createServer({
-    configFile: resolve(process.cwd(), 'vite.config.js'),
-    server: { middlewareMode: true, hmr: false, ws: false },
-  })
+  const server = await createRenderServer()
   try {
     const [{ default: Hero }, { default: About }, { default: Experience }, { default: Projects }] = await Promise.all([
       server.ssrLoadModule('/src/components/Hero.jsx'),
@@ -401,10 +398,7 @@ test('curates Momentum systems with honest readiness and only verified public li
 })
 
 test('renders the additive AI systems section without replacing existing project inventory', async () => {
-  const server = await createServer({
-    configFile: resolve(process.cwd(), 'vite.config.js'),
-    server: { middlewareMode: true, hmr: false, ws: false },
-  })
+  const server = await createRenderServer()
   try {
     const { default: AISystems, MomentumSystems } = await server.ssrLoadModule('/src/components/AISystems.jsx')
     const markup = [AISystems, MomentumSystems].map(Component => renderToStaticMarkup(createElement(Component))).join(' ').replace(/\s+/g, ' ')
@@ -422,10 +416,7 @@ test('renders the additive AI systems section without replacing existing project
 })
 
 test('derives the Projects heading counts from the data instead of hard-coding them', async () => {
-  const server = await createServer({
-    configFile: resolve(process.cwd(), 'vite.config.js'),
-    server: { middlewareMode: true },
-  })
+  const server = await createRenderServer()
   try {
     const { default: Projects } = await server.ssrLoadModule('/src/components/Projects.jsx')
     const markup = renderToStaticMarkup(createElement(Projects)).replace(/\s+/g, ' ')

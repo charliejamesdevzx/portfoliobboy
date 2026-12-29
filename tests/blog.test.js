@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createServer } from 'vite'
+import { createRenderServer } from './helpers/renderServer.js'
 import { blogPosts, findPost, readingMinutes } from '../src/data/blogPosts.js'
 import { getRouteMetadata, routeStructuredData } from '../src/data/routeMetadata.js'
 
@@ -30,7 +30,7 @@ test('Vercel rewrites serve the prerendered blog pages', () => {
 })
 
 test('blog pages render the post list, the article and the real call timeline', async () => {
-  const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false } })
+  const server = await createRenderServer()
   try {
     const { default: BlogPage } = await server.ssrLoadModule('/src/components/BlogPage.jsx')
     const { default: BlogPostPage } = await server.ssrLoadModule('/src/components/BlogPostPage.jsx')
