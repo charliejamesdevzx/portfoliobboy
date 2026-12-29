@@ -44,28 +44,24 @@ export function registerServiceWorker() {
         // Registration fails on unsupported or locked-down browsers. The site
         // works identically without it, so this is not worth surfacing.
       })
-
-    // First-time activation claims the page without replacing an older app.
-    const wasControlled = Boolean(navigator.serviceWorker.controller)
-    let reloading = false
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      // Guard against the reload loop that happens if two tabs both activate
-      // the new worker.
-      if (!wasControlled || reloading) return
-      reloading = true
-      window.location.reload()
-    })
   })
 }
 
+function reloadPage() {
+  window.location.reload()
+}
+
 function announceUpdate(registration) {
-  window.dispatchEvent(
-    new CustomEvent(UPDATE_EVENT, {
-      detail: {
-        apply: () => registration.waiting?.postMessage('SKIP_WAITING'),
-      },
-    }),
-  )
+  function apply() {
+    const waiting = registration.waiting
+    // Another tab may already have activated the update.
+    if (!waiting) return reloadPage()
+
+    // Every tab receives controllerchange. Only the one that accepted should reload.
+    navigator.serviceWorker.addEventListener('controllerchange', reloadPage, { once: true })
+    waiting.postMessage('SKIP_WAITING')
+  }
+  window.dispatchEvent(new CustomEvent(UPDATE_EVENT, { detail: { apply } }))
 }
 
 export const SW_UPDATE_EVENT = UPDATE_EVENT
