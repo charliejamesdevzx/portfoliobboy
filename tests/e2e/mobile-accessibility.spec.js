@@ -60,6 +60,33 @@ for (const width of [320, 390]) {
   })
 }
 
+test('palette shortcuts hand off the open mobile menu before running a command', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Open navigation menu', exact: true })
+  const menu = page.getByRole('navigation', { name: 'Mobile navigation' })
+  const search = page.getByRole('combobox', { name: 'Search sections and actions' })
+
+  await toggle.click()
+  const home = menu.getByRole('link', { name: 'Home', exact: true })
+  await expect(home).toBeVisible()
+  await home.press('/')
+  await expect(search).toBeFocused()
+  await search.fill('About')
+  await search.press('Enter')
+  await expect(menu).toBeHidden()
+  await expect(page.locator('#main-content')).not.toHaveAttribute('inert', '')
+  await expect(page.locator('#about')).toBeFocused()
+
+  await toggle.click()
+  await expect(home).toBeVisible()
+  await home.press('ControlOrMeta+k')
+  await expect(search).toBeFocused()
+  await page.keyboard.press('ControlOrMeta+k')
+  await expect(search).toBeHidden()
+  await expect(toggle).toBeFocused()
+})
+
 test('palette keyboard focus stays in the dialog and returns after close', async ({ page }) => {
   await page.goto('/')
   const opener = page.getByRole('button', { name: 'Open command palette to search sections and actions' })

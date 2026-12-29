@@ -174,8 +174,17 @@ const Navbar = () => {
         }
       }
     }
+    const onPaletteOpen = () => {
+      if (!open) return
+      // Both keyboard shortcuts and the menu button need a visible return
+      // point and must release the menu's inert background before search.
+      toggleRef.current?.focus({ preventScroll: true })
+      setOpen(false)
+    }
+    window.addEventListener('portfolio:open-palette', onPaletteOpen)
     window.addEventListener('keydown', onKeyDown)
     return () => {
+      window.removeEventListener('portfolio:open-palette', onPaletteOpen)
       if (focusTimer) window.clearTimeout(focusTimer)
       document.body.classList.remove('menu-open')
       main?.removeAttribute('inert')
@@ -349,13 +358,7 @@ const Navbar = () => {
           <div className="mobile-menu-actions">
             <a className="mobile-contact" href={resolveHref('#contact')} onClick={closeMenu}>Start a conversation</a>
             <ThemeToggle className="mobile-theme-toggle" />
-            <button type="button" className="mobile-music" onClick={() => {
-              // The search trigger disappears with the menu. Save the visible
-              // menu toggle as the palette's return point before opening it.
-              toggleRef.current?.focus({ preventScroll: true })
-              closeMenu()
-              openPalette()
-            }}>
+            <button type="button" className="mobile-music" onClick={openPalette}>
               Search sections and actions
             </button>
             <button
