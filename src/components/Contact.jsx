@@ -6,7 +6,7 @@ import { bookingOptions, profile, resumeUrl } from '../data/portfolioData'
 import { CONTACT_INTENT_EVENT, requestContact, takeAssistantEnquiry } from '../lib/contactIntent'
 import { trackBookingClick } from '../lib/portfolioAnalytics'
 import { sendContactEnquiry } from '../lib/contactSubmission'
-import { beginContactDraftSubmission, readContactDraft, restoreFailedContactDraft, saveContactDraft } from '../lib/contactDraft'
+import { beginContactDraftSubmission, onContactDraftFailure, readContactDraft, restoreFailedContactDraft, saveContactDraft } from '../lib/contactDraft'
 
 const bookingRequest = (option) => ({
   subject: `Book a ${option.minutes}-min ${option.title.toLowerCase()} (Google Meet)`,
@@ -117,6 +117,20 @@ const Contact = () => {
   const latestForm = useRef({ form, status })
   useEffect(() => { latestForm.current = { form, status } }, [form, status])
 
+  useEffect(() => onContactDraftFailure(({ submissionId, verificationFailed, edited }) => {
+    setSendFailed(true)
+    if (edited) return
+    const restored = readContactDraft()
+    submission.current = submissionId ? { draft: JSON.stringify(restored), id: submissionId } : null
+    latestForm.current = { form: restored, status: 'error' }
+    setForm(restored)
+    setErrors({})
+    setStatus('error')
+    setMessage(verificationFailed
+      ? `Verification could not complete. Your message is still in the form; please use the email option below.`
+      : `The form could not confirm delivery right now. Your message is still in the form. Please email me directly at ${profile.email} or retry this draft.`)
+  }), [])
+
   // Only visitor-driven edits update the navigation draft. Async completion
   // from an older, unmounted form must never overwrite a newer form's text.
   const updateDraft = (update) => {
@@ -214,15 +228,10 @@ const Contact = () => {
       setStatus('success')
       setMessage('Thanks — your message is on its way. I’ll reply as soon as I can.')
     } catch (error) {
-      // The form is deliberately left as typed.
-      // Restore its navigation copy only if no newer draft has replaced it.
-      restoreFailedContactDraft(form, draftVersion)
-      setSendFailed(true)
-      setStatus('error')
-      const verificationFailed = error.code === 'BOT_VERIFICATION_FAILED' || error.code === 'BOT_VERIFICATION_UNAVAILABLE'
-      setMessage(verificationFailed
-        ? `Verification could not complete. Your message is still in the form; please use the email option below.`
-        : `The form could not confirm delivery right now. Your message is still in the form. Please email me directly at ${profile.email} or retry this draft.`)
+      restoreFailedContactDraft(form, draftVersion, {
+        submissionId: submission.current?.id,
+        verificationFailed: error.code === 'BOT_VERIFICATION_FAILED' || error.code === 'BOT_VERIFICATION_UNAVAILABLE',
+      })
     } finally {
       sending.current = false
     }

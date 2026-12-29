@@ -11,24 +11,43 @@ const snapshot = value => ({
 
 let draft = snapshot(null)
 let version = 0
+let failure = null
+const failureListeners = new Set()
 
 export function readContactDraft() {
   return { ...draft }
 }
 
 export function saveContactDraft(value) {
-  draft = snapshot(value)
+  const next = snapshot(value)
+  // Keep the mail fallback after edits, but drop the previous request's ID
+  // and error message as soon as its payload changes.
+  if (failure && !failure.edited && Object.keys(limits).some(key => next[key] !== draft[key])) {
+    failure = Object.freeze({ edited: true })
+  }
+  draft = next
   version += 1
 }
 
 export function beginContactDraftSubmission() {
   draft = snapshot(null)
+  failure = null
   version += 1
   return version
 }
 
-export function restoreFailedContactDraft(value, submissionVersion) {
+// A request can fail before the visitor comes back, or while the remounted
+// form is already on screen. Replay only a failure for the current draft.
+export function onContactDraftFailure(listener) {
+  failureListeners.add(listener)
+  if (failure) listener(failure)
+  return () => { failureListeners.delete(listener) }
+}
+
+export function restoreFailedContactDraft(value, submissionVersion, { submissionId, verificationFailed } = {}) {
   if (submissionVersion !== version) return false
   saveContactDraft(value)
+  failure = Object.freeze({ submissionId, verificationFailed })
+  for (const listener of failureListeners) listener(failure)
   return true
 }
