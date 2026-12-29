@@ -48,6 +48,30 @@ test('a stale send failure cannot overwrite newer edits or a newer pending submi
   assert.equal(cache.readContactDraft().message, 'New private notes')
 })
 
+test('only the latest failed draft can replay its retry details to a remounted form', async () => {
+  const cache = await freshDraftCache()
+  const failures = []
+  const observe = () => cache.onContactDraftFailure(failure => failures.push(failure))
+  const retry = { submissionId: 'first', verificationFailed: true }
+  const version = cache.beginContactDraftSubmission()
+  const unsubscribe = observe()
+  unsubscribe()
+  cache.restoreFailedContactDraft(draft, version, { ...retry, privateData: 'ignored' })
+  assert.deepEqual(failures, [])
+  const stop = observe()
+  assert.deepEqual(failures, [retry])
+  const next = cache.beginContactDraftSubmission()
+  assert.equal(cache.restoreFailedContactDraft(draft, version, retry), false)
+  assert.deepEqual(failures, [retry])
+  cache.restoreFailedContactDraft(draft, next, retry)
+  stop()
+  assert.deepEqual(failures, [retry, retry])
+  cache.saveContactDraft({ ...draft, message: 'A different message.' })
+  const afterEdit = observe()
+  assert.deepEqual(failures[2], { edited: true }, 'only the email fallback survives an edit')
+  afterEdit()
+})
+
 test('draft cache needs no browser storage, URL access or telemetry', async t => {
   const deniedGlobals = ['window', 'localStorage', 'sessionStorage', 'location', 'fetch']
   const originals = Object.fromEntries(deniedGlobals.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
