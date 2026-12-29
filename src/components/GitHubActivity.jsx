@@ -24,6 +24,8 @@ function ContributionCalendar({ activity }) {
     event.preventDefault()
     const next = calendarTarget(available, index, event.key)
     if (next < 0) return
+    // A stationary pointer won't leave the grid when keyboard focus moves.
+    setHoveredDay(null)
     setActiveIndex(next)
     buttons.current[next]?.focus({ preventScroll: true })
     buttons.current[next]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
