@@ -243,15 +243,11 @@ function App() {
       const typing = target instanceof HTMLElement
         && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
-      if (isShortcut) {
-        event.preventDefault()
-        setPaletteOpen((value) => !value)
-        return
-      }
-      if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
-        event.preventDefault()
-        setPaletteOpen(true)
-      }
+      const isSlash = event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey
+      if (!isShortcut && !isSlash) return
+      event.preventDefault()
+      if (isShortcut && paletteOpen) setPaletteOpen(false)
+      else window.dispatchEvent(new CustomEvent('portfolio:open-palette'))
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -260,7 +256,7 @@ function App() {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('portfolio:open-palette', openPalette)
     }
-  }, [])
+  }, [paletteOpen])
 
   return (
     <div className="site-shell">
