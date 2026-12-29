@@ -76,6 +76,33 @@ function ContributionCalendar({ activity }) {
   )
 }
 
+function ActivityFallback({ retryAfter = 0, onRetry }) {
+  const [seconds, setSeconds] = useState(retryAfter)
+  useEffect(() => {
+    if (!retryAfter) return
+    const deadline = Date.now() + retryAfter * 1000
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+      setSeconds(remaining)
+      if (!remaining) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [retryAfter])
+
+  return (
+    <div className="github-fallback">
+      <p role="status">
+        <strong>Couldn’t load GitHub activity.</strong>
+        <span>{seconds ? 'The feed is temporarily unavailable. You can still visit my current GitHub profile.' : 'You can retry now or visit my current GitHub profile.'}</span>
+      </p>
+      <button type="button" disabled={seconds > 0} onClick={onRetry}>
+        <RotateCcw size={16} aria-hidden="true" />
+        {seconds ? `Try again in ${seconds}s` : 'Try again'}
+      </button>
+    </div>
+  )
+}
+
 export default function GitHubActivity() {
   const currentYear = new Date().getUTCFullYear()
   const [year, setYear] = useState(currentYear)
@@ -102,6 +129,13 @@ export default function GitHubActivity() {
     async function loadActivity() {
       try {
         const response = await fetch(`/api/github-activity?year=${year}`, { signal: controller.signal, headers: { Accept: 'application/json' } })
+        if (response.status === 503) {
+          // This endpoint only issues integer delays up to one minute.
+          const delay = response.headers.get('Retry-After') ?? ''
+          const retryAfter = /^\d+$/.test(delay) && Number(delay) <= 60 ? Number(delay) : 0
+          if (active) setRequest({ state: 'error', year, retryAfter, attempt })
+          return
+        }
         if (!response.ok) throw new Error('GitHub activity is temporarily unavailable.')
         const data = validateActivity(await response.json(), year)
         if (active) setRequest({ state: 'success', year, data })
@@ -138,7 +172,7 @@ export default function GitHubActivity() {
                 <p className="github-updated">Updated <time dateTime={activity.updatedAt}>{updatedFormat.format(new Date(activity.updatedAt))}</time>. Refreshes about hourly; GitHub activity may take time to appear.</p>
               </>
             ) : state === 'error' ? (
-              <div className="github-fallback"><p role="status"><strong>Couldn’t load GitHub activity.</strong><span>The feed is temporarily unavailable. You can retry or visit my current GitHub profile.</span></p><button type="button" onClick={() => setAttempt(value => value + 1)}><RotateCcw size={16} aria-hidden="true" />Try again</button></div>
+              <ActivityFallback key={request.attempt} retryAfter={request.retryAfter} onRetry={() => setAttempt(value => value + 1)} />
             ) : (
               <div className="github-loading" role="status"><span className="github-loading-mark" aria-hidden="true" /><p>{state === 'idle' ? 'Contribution calendar loads as you explore.' : `Loading ${year} contribution activity…`}</p></div>
             )}

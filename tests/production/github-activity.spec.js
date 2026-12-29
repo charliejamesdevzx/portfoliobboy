@@ -32,6 +32,8 @@ test('built portfolio exposes owner build count and navigable live activity with
 })
 
 test('built mobile calendar has a usable date inspector and scoped scrolling', async ({ page }) => {
+  // The test selects January 2, which must already be available.
+  await page.clock.setFixedTime(new Date(Date.UTC(year, 0, 2, 12)))
   await page.setViewportSize({ width: 320, height: 740 })
   await page.route('**/api/github-activity?year=*', route => route.fulfill({ json: activity(year) }))
   await page.goto('/#github')

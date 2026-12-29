@@ -7,6 +7,13 @@ const FAILURE_BACKOFF = 60 * 1000
 const NUMBER = '(?:0|[1-9]\\d*|[1-9]\\d{0,2}(?:,\\d{3})+)'
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
+export class ActivityUnavailable extends Error {
+  constructor(retryAt) {
+    super('Public GitHub activity unavailable')
+    this.retryAt = retryAt
+  }
+}
+
 function invalidCalendar() { throw new Error('Invalid public contribution calendar') }
 
 // This is a deliberately narrow parser for GitHub's public calendar, not an
@@ -154,7 +161,7 @@ export function createGitHubActivityService({ fetchImpl = globalThis.fetch, now 
     if (entry.value && time - entry.fetchedAt < HOUR) return entry.value
     const lastGood = () => {
       if (entry.value && now() - entry.fetchedAt <= MAX_STALE) return { ...entry.value, stale: true }
-      throw new Error('Public GitHub activity unavailable')
+      throw new ActivityUnavailable(entry.retryAt)
     }
     if (entry.retryAt && time < entry.retryAt) return lastGood()
     if (!entry.pending) {

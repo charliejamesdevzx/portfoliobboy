@@ -1,7 +1,15 @@
-import { getGitHubActivity } from '../server/githubActivity.js'
+import { ActivityUnavailable, getGitHubActivity } from '../server/githubActivity.js'
 
 const CACHE_HEADERS = ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']
-const PUBLIC_CACHE = 'public, max-age=0, s-maxage=3600, stale-while-revalidate=3600'
+
+function publicCache(currentYear, time) {
+  // At midnight UTC on January 1, the default year and the allowed years change.
+  const remaining = Math.floor((Date.UTC(currentYear + 1, 0, 1) - time) / 1000)
+  if (remaining < 1) return 'no-store'
+  const fresh = Math.min(3600, remaining)
+  const stale = Math.min(3600, remaining - fresh)
+  return `public, max-age=0, s-maxage=${fresh}, stale-while-revalidate=${stale}`
+}
 
 function requestedYear(req, currentYear) {
   const url = new URL(req.url || '/api/github-activity', 'https://bboy.agency')
@@ -34,16 +42,26 @@ export function createGitHubActivityHandler({ getActivity = getGitHubActivity, n
       res.setHeader('Allow', 'GET, HEAD')
       return send(405, { error: 'Method not allowed' })
     }
+    const currentYear = new Date(now()).getUTCFullYear()
     let year
-    try { year = requestedYear(req, new Date(now()).getUTCFullYear()) }
+    try { year = requestedYear(req, currentYear) }
     catch { return send(400, { error: 'Invalid year query' }) }
     try {
       const activity = await getActivity(year)
       // A stale fallback retains its original timestamp and cannot gain an
       // additional CDN lifetime beyond the service's 24-hour maximum.
-      if (!activity.stale) for (const header of CACHE_HEADERS) res.setHeader(header, PUBLIC_CACHE)
+      if (!activity.stale) {
+        const policy = publicCache(currentYear, now())
+        for (const header of CACHE_HEADERS) res.setHeader(header, policy)
+      }
       return send(200, activity)
-    } catch { return send(503, { error: 'GitHub activity is temporarily unavailable' }) }
+    } catch (error) {
+      if (error instanceof ActivityUnavailable) {
+        const seconds = Math.ceil((error.retryAt - now()) / 1000)
+        if (seconds > 0) res.setHeader('Retry-After', String(seconds))
+      }
+      return send(503, { error: 'GitHub activity is temporarily unavailable' })
+    }
   }
 }
 

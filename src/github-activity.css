@@ -66,6 +66,7 @@ button.github-day:focus-visible { outline: 2px solid var(--theme-text); outline-
 .github-fallback strong { color: var(--theme-text); font-size: 20px; letter-spacing: -.03em; }
 .github-fallback span, .github-loading p { color: var(--theme-muted); font-size: 14px; line-height: 1.7; }
 .github-fallback button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--theme-line); border-radius: 7px; background: var(--theme-page); color: var(--theme-text); font: inherit; font-size: 13px; cursor: pointer; }
+.github-fallback button:disabled { color: var(--theme-muted); cursor: not-allowed; }
 .github-loading-mark { width: 72px; height: 15px; background: repeating-linear-gradient(90deg, var(--github-one) 0 13px, transparent 13px 17px); border-radius: 2px; }
 .github-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 html[data-theme='dark'] .github-section { --github-zero: #21423c; --github-one: #205f3d; --github-two: #2e9253; --github-three: #52c77b; --github-four: #92ecad; --github-cell-border: rgba(231, 246, 241, .08); }
