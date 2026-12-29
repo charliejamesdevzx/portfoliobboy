@@ -275,7 +275,7 @@ export default function CommandPalette({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined
     const onEscape = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) onClose()
     }
     window.addEventListener('keydown', onEscape)
     return () => window.removeEventListener('keydown', onEscape)
@@ -301,6 +301,8 @@ export default function CommandPalette({ open, onClose }) {
   }
 
   const onKeyDown = (event) => {
+    // The input method owns candidate navigation, confirmation and cancellation.
+    if (event.nativeEvent.isComposing) return
     if (event.key === 'Escape') {
       event.preventDefault()
       onClose()
@@ -323,7 +325,7 @@ export default function CommandPalette({ open, onClose }) {
       setActive((index) => (results.length ? (index - 1 + results.length) % results.length : 0))
       return
     }
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter') {
       event.preventDefault()
       runCommand(results[activeIndex])
     }
