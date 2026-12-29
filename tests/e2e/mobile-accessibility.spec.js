@@ -87,6 +87,29 @@ test('palette shortcuts hand off the open mobile menu before running a command',
   await expect(toggle).toBeFocused()
 })
 
+for (const control of ['command palette', 'floating button']) {
+  test(`Back to top from the ${control} restarts keyboard navigation in main`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/#contact')
+    const top = page.getByRole('button', { name: 'Back to top', exact: true })
+    await expect(top).toBeVisible()
+    if (control === 'command palette') {
+      await page.locator('#contact .contact-path').first().press('/')
+      const search = page.getByRole('combobox', { name: 'Search sections and actions' })
+      await expect(search).toBeFocused()
+      await search.fill('Back to top')
+      await search.press('Enter')
+    } else {
+      await top.press('Enter')
+    }
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(page.getByRole('main')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('#home :focus')).toBeInViewport()
+  })
+}
+
 test('palette keyboard focus stays in the dialog and returns after close', async ({ page }) => {
   await page.goto('/')
   const opener = page.getByRole('button', { name: 'Open command palette to search sections and actions' })

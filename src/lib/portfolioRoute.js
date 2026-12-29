@@ -9,6 +9,12 @@ const prefersReducedMotion = () => {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return true }
 }
 
+export function returnToTop() {
+  // Move the next Tab stop with the viewport before the floating button hides.
+  document.getElementById('main-content')?.focus({ preventScroll: true })
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+}
+
 function commitRoute(href) {
   window.history.pushState({}, '', href)
   window.dispatchEvent(new PopStateEvent('popstate'))
