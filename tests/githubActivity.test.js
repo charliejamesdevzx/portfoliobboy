@@ -222,6 +222,7 @@ test('route sanitizes upstream errors and overrides all global CDN caching for e
     const result = res()
     await handler({ method, url: '/api/github-activity?year=2026' }, result)
     assert.equal(result.statusCode, 503)
+    assert.equal(result.headers['Retry-After'], undefined)
     assert.equal(result.headers['X-Robots-Tag'], 'noindex, nofollow, nosnippet')
     for (const header of ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']) assert.equal(result.headers[header], 'no-store')
     if (method === 'GET') assert.deepEqual(result.body, { error: 'GitHub activity is temporarily unavailable' })
@@ -249,4 +250,57 @@ test('stale last-good responses cannot gain another CDN lifetime beyond the 24-h
   assert.equal(result.statusCode, 200)
   assert.equal(result.body.stale, true)
   for (const header of ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']) assert.equal(result.headers[header], 'no-store')
+})
+
+test('cold failures report the remaining retry delay without restarting the backoff', async () => {
+  let time = START
+  let calls = 0
+  const now = () => time
+  const healthy = fetchCalendar()
+  const getActivity = createGitHubActivityService({ now, fetchImpl: async url => {
+    calls++
+    return time === START ? response('offline', 503) : healthy(url)
+  } })
+  const handler = createGitHubActivityHandler({ now, getActivity })
+  for (const [elapsed, method, seconds] of [[0, 'GET', '60'], [5000, 'HEAD', '55'], [59999, 'GET', '1']]) {
+    time = START + elapsed
+    const result = res()
+    await handler({ method, url: '/api/github-activity' }, result)
+    assert.equal(result.statusCode, 503)
+    assert.equal(result.headers['Retry-After'], seconds)
+    assert.equal(result.headers['Cache-Control'], 'no-store')
+    if (method === 'HEAD') assert.equal(result.body, undefined)
+    assert.equal(calls, 2)
+  }
+  time = START + 60000
+  const recovered = res()
+  await handler({ method: 'GET' }, recovered)
+  assert.equal(recovered.statusCode, 200)
+  assert.equal(recovered.headers['Retry-After'], undefined)
+  assert.equal(calls, 4)
+})
+
+test('GitHub response cache windows end before the UTC year changes, even across a slow fetch', async () => {
+  const midnight = Date.UTC(2027, 0, 1)
+  for (const [remainingMs, policy] of [
+    [7200000, 'public, max-age=0, s-maxage=3600, stale-while-revalidate=3600'],
+    [4500000, 'public, max-age=0, s-maxage=3600, stale-while-revalidate=900'],
+    [10999, 'public, max-age=0, s-maxage=10, stale-while-revalidate=0'],
+    [999, 'no-store'],
+    [-1000, 'no-store'],
+  ]) {
+    for (const [method, url] of [['GET', '/api/github-activity'], ['HEAD', '/api/github-activity?year=2025']]) {
+      let time = midnight - 7200000
+      const handler = createGitHubActivityHandler({
+        now: () => time,
+        getActivity: async year => { time = midnight - remainingMs; return { year } },
+      })
+      const result = res()
+      await handler({ method, url }, result)
+      assert.equal(result.statusCode, 200)
+      for (const header of ['Cache-Control', 'CDN-Cache-Control', 'Vercel-CDN-Cache-Control']) {
+        assert.equal(result.headers[header], policy, `${method} ${header}, ${remainingMs} ms remaining`)
+      }
+    }
+  }
 })

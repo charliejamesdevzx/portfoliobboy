@@ -24,6 +24,8 @@ async function openCalendar(page) {
 }
 
 test('loads near the viewport, switches real year totals and supports one calendar tab stop and arrow keys', async ({ page }) => {
+  // The inspector excludes future dates, including February 1 on January runs.
+  await page.clock.setFixedTime(new Date(Date.UTC(currentYear, 1, 1, 12)))
   let requests = 0
   await mockActivity(page, async (route, year) => { requests++; await route.fulfill({ json: fixture(year) }) })
   await page.goto('/')
@@ -95,6 +97,7 @@ test('shows an honest unavailable state and retry recovers without invented zero
 })
 
 test('keeps the calendar scroll inside the page at 320px in both themes', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(Date.UTC(currentYear, 1, 1, 12)))
   await page.setViewportSize({ width: 320, height: 740 })
   await mockActivity(page)
   const section = await openCalendar(page)
@@ -150,4 +153,44 @@ test('reserves calendar space while the feed loads on desktop and phone', async 
     expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(32)
     await page.unroute('**/api/github-activity?year=*')
   }
+})
+
+test('the calendar waits for Retry-After and recovers only on an explicit retry', async ({ page }) => {
+  await page.clock.install()
+  let requests = 0
+  await mockActivity(page, async (route, year) => {
+    requests++
+    if (requests <= 2) return route.fulfill({ status: 503, headers: { 'Retry-After': '60' }, json: {} })
+    await route.fulfill({ json: fixture(year) })
+  })
+  const section = await openCalendar(page)
+  const retry = section.getByRole('button', { name: /Try again/ })
+  await expect(retry).toBeDisabled({ timeout: 5000 })
+  await page.clock.fastForward(30000)
+  await expect(retry).toBeDisabled()
+  await page.clock.fastForward(31000)
+  await expect(retry).toBeEnabled()
+  expect(requests).toBe(1)
+  await retry.click()
+  await expect(retry).toBeDisabled()
+  await page.clock.fastForward(61000)
+  await expect(retry).toBeEnabled()
+  expect(requests).toBe(2)
+  await retry.click()
+  await expect(section.getByText('1,234', { exact: true })).toBeVisible()
+  expect(requests).toBe(3)
+})
+
+test('a failed year does not block the other year or trap visitors on an invalid retry delay', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await mockActivity(page, (route, year) => route.fulfill({
+    status: 503,
+    headers: { 'Retry-After': year === currentYear ? '60' : '3600000000' },
+    json: {},
+  }))
+  const section = await openCalendar(page)
+  await expect(section.getByRole('button', { name: /Try again in \d+s/ })).toBeDisabled()
+  await expect(section.getByRole('link', { name: /View GitHub profile/ })).toBeVisible()
+  await section.getByRole('button', { name: String(currentYear - 1), exact: true }).click()
+  await expect(section.getByRole('button', { name: 'Try again', exact: true })).toBeEnabled()
 })
