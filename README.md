@@ -137,7 +137,17 @@ These workflows use deterministic matching in `src/lib/assistantWorkflows.js`; t
 
 ## Verification
 
-Run `npm test`, `npm run test:e2e -- --project=chromium` (the complete development browser suite), and `npm run test:production`. The production suite tests the voice assistant and the visit counts only when the site is built with them: set `VITE_ELEVENLABS_AGENT_ID` to any placeholder, `VITE_PORTFOLIO_ANALYTICS_ENABLED=true` and `PORTFOLIO_BOOKING_URL` to a scheduling address before the build. The connections in those tests are faked, so no real agent or visitor count is touched. Browser checks need `npx playwright install chromium` once. The Python checks use the standard library and verify that resume exports preserve the supplied PDF. Contact browser tests intercept requests so they do not send real email.
+Use Node.js 24 and install Chromium once with `npx playwright install chromium`. Run these checks from the repository root.
+
+```sh
+npm test
+npm run test:e2e -- --project=chromium
+npm run test:production
+```
+
+The production browser suite builds into `dist-playwright/` with a placeholder voice agent, simulated analytics and a test scheduler. It starts its own preview on `127.0.0.1:4173`. Stop any other preview on that port first. No voice credentials or scheduling account are required. The tests intercept contact submissions and use fake microphone input. For deployment, `npm run build` still writes to `dist/` using your normal configuration.
+
+The Python checks use the standard library and verify that resume exports preserve the supplied PDF.
 
 ## Recommended next content
 

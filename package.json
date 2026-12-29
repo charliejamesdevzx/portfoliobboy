@@ -15,7 +15,7 @@
     "test:e2e": "playwright test",
     "preview": "vite preview",
     "deploy": "npx vercel deploy --prod",
-    "test:production": "npm run build && playwright test --config=playwright.production.config.js"
+    "test:production": "playwright test --config=playwright.production.config.js"
   },
   "dependencies": {
     "@elevenlabs/client": "1.29.0",
