@@ -51,6 +51,35 @@ test('loads near the viewport, switches real year totals and supports one calend
   await expect(section.getByRole('button', { name: String(currentYear - 1), exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('keyboard navigation updates the day detail under a stationary pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1040 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await mockActivity(page)
+  const section = await openCalendar(page)
+  const year = currentYear - 1
+  await section.getByRole('button', { name: String(year), exact: true }).click()
+  const first = section.getByRole('button', { name: `12 contributions on January 1, ${year}` })
+  const detail = section.locator('.github-day-detail')
+  const inspector = section.getByLabel('Inspect a day')
+
+  await first.focus()
+  await section.getByRole('button', { name: `555 contributions on January 3, ${year}` }).hover()
+  await expect(detail).toContainText(`January 3, ${year}`)
+  await page.keyboard.press('ArrowDown')
+
+  const secondDay = `0 contributions on January 2, ${year}`
+  await expect(section.getByRole('button', { name: secondDay })).toBeFocused()
+  await expect(inspector).toHaveValue(`${year}-01-02`)
+  await expect(detail).toHaveText(secondDay)
+
+  // A new hover still previews another day without changing the selection.
+  await first.hover()
+  await expect(detail).toContainText(`January 1, ${year}`)
+  await expect(inspector).toHaveValue(`${year}-01-02`)
+  await inspector.hover()
+  await expect(detail).toHaveText(secondDay)
+})
+
 test('shows an honest unavailable state and retry recovers without invented zero totals', async ({ page }) => {
   let failed = true
   await mockActivity(page, async (route, year) => {
