@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Languages, Mic2 } from 'lucide-react'
 import AccentGallery from './AccentGallery'
 import MultilingualConversations from './MultilingualConversations'
@@ -28,9 +28,10 @@ const TABS = [
   },
 ]
 
-const initialTab = () => {
-  if (typeof window === 'undefined') return 'accents'
-  return window.location.hash === MULTILINGUAL_HASH ? 'multilingual' : 'accents'
+const linkedTab = () => {
+  if (typeof window === 'undefined') return null
+  if (window.location.hash === MULTILINGUAL_HASH) return 'multilingual'
+  return window.location.hash === '#voice-demo' ? 'accents' : null
 }
 
 // English Accents | Multilingual Conversations, as an ARIA tablist with
@@ -38,22 +39,30 @@ const initialTab = () => {
 // inactive one is `hidden`) so prerendered HTML, search engines, and the
 // transcripts keep every recording, and switching never re-downloads audio.
 export default function VoiceStudioTabs() {
-  const [active, setActive] = useState(initialTab)
+  const [active, setActive] = useState(() => linkedTab() ?? 'accents')
   const tabRefs = useRef([])
   const panelRefs = useRef({})
 
-  useEffect(() => {
-    const onHash = () => { if (window.location.hash === MULTILINGUAL_HASH) setActive('multilingual') }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
-  }, [])
-
-  const select = (id) => {
+  const select = useCallback((id) => {
     if (id === active) return
     // A hidden panel must never keep talking.
     panelRefs.current[active]?.querySelectorAll('audio').forEach((audio) => audio.pause())
     setActive(id)
-  }
+  }, [active])
+
+  useEffect(() => {
+    const syncTab = () => {
+      const tab = linkedTab()
+      if (tab) select(tab)
+    }
+    // The portfolio router uses pushState and emits popstate instead of hashchange.
+    window.addEventListener('hashchange', syncTab)
+    window.addEventListener('popstate', syncTab)
+    return () => {
+      window.removeEventListener('hashchange', syncTab)
+      window.removeEventListener('popstate', syncTab)
+    }
+  }, [select])
 
   const onKeyDown = (event, index) => {
     const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' }

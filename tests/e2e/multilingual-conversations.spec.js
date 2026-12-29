@@ -1,5 +1,35 @@
 import { test, expect } from '@playwright/test'
 
+test('Voice Studio history selects the linked panel and pauses hidden recordings', async ({ page }) => {
+  await page.goto('/#voice-demo')
+  const accents = page.locator('#vs-panel-accents')
+  const multilingual = page.locator('#vs-panel-multilingual')
+  const preview = accents.locator('audio')
+  await accents.getByRole('button', { name: /^Play .* preview$/ }).click()
+  await expect.poll(() => preview.evaluate(audio => audio.currentTime)).toBeGreaterThan(0)
+
+  await page.goto('/#voice-multilingual')
+  await expect(accents).toBeHidden()
+  await expect(preview).toHaveJSProperty('paused', true, { timeout: 2000 })
+
+  // The audio must remain addressable even when its parent panel is hidden.
+  const spanish = multilingual.locator('article').filter({ hasText: 'Mexican Spanish' })
+  const conversation = spanish.locator('audio')
+  await spanish.getByRole('button', { name: 'Play Mexican Spanish conversation' }).click()
+  await expect.poll(() => conversation.evaluate(audio => audio.currentTime)).toBeGreaterThan(0)
+
+  await page.goBack()
+  await expect(accents).toBeVisible()
+  await expect(conversation).toHaveJSProperty('paused', true, { timeout: 2000 })
+  await page.goForward()
+  await expect(multilingual).toBeVisible()
+  await expect(conversation).toHaveJSProperty('paused', true)
+
+  // The home page link uses the router's popstate event without a hashchange.
+  await page.locator('#home').getByRole('link', { name: /Experience my AI/ }).click()
+  await expect(accents).toBeVisible()
+})
+
 // Multilingual Conversations sit under the eight English accents. Spanish and
 // Taglish both have published local recordings and transcripts.
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
