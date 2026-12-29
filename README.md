@@ -2,6 +2,12 @@
 
 Portfolio for Charlie James Z. Abejo, Lead Full-Stack Developer | AI, Web & Mobile. The site presents resume-aligned experience, project engineering, skills, credentials, and contact details while preserving the interactive arcade and optional music player.
 
+## Find a project with the keyboard
+
+On the [homepage](https://bboy.agency/), press `/` outside a text field and type `project`. Use ↑ and ↓ to select a result, Enter to open it or Escape to close search. While you compose text with an input method, it handles candidate selection and cancellation.
+
+![Command palette showing Projects selected above Shortlist and compare projects](docs/command-palette.png)
+
 ## Stack
 
 - React 18 and Vite 8
@@ -13,6 +19,8 @@ Portfolio for Charlie James Z. Abejo, Lead Full-Stack Developer | AI, Web & Mobi
 The project intentionally remains React + Vite + Tailwind. Three.js, the arcade, individual games, and the music player are code-split so they do not inflate the main application module.
 
 ## Local development
+
+Use Node.js 24.x and npm from the repository root.
 
 ```bash
 npm ci --ignore-scripts

@@ -111,3 +111,21 @@ test('desktop search is a comfortable touch target', async ({ page }) => {
   expect(box.width).toBeGreaterThanOrEqual(44)
   expect(box.height).toBeGreaterThanOrEqual(44)
 })
+
+test('palette leaves candidate selection and cancellation to the input method', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Open command palette to search sections and actions' }).click()
+  const input = page.getByRole('combobox')
+  await expect(input).toBeFocused()
+  const initial = await input.getAttribute('aria-activedescendant')
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter', 'Escape']) {
+    const allowed = await input.evaluate((element, key) => element.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, isComposing: true }),
+    ), key)
+    expect(allowed, key).toBe(true)
+    await expect(input).toBeFocused()
+    await expect(input).toHaveAttribute('aria-activedescendant', initial)
+  }
+  await page.keyboard.press('Escape')
+  await expect(input).toBeHidden()
+})
