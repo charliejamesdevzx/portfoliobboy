@@ -35,6 +35,7 @@ playwright-report/
 
 # Production browser verification
 test-results-production/
+dist-playwright/
 
 # Local portfolio verification captures
 output/portfolio-upgrade/

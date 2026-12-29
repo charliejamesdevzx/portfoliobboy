@@ -4,8 +4,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { routeMetadata, routeStructuredData, siteOrigin } from '../src/data/routeMetadata.js'
 
+const outputDir = process.argv.includes('--playwright') ? 'dist-playwright' : 'dist'
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-const template = await readFile(resolve('dist/index.html'), 'utf8')
+const template = await readFile(resolve(outputDir, 'index.html'), 'utf8')
 for (const metadata of routeMetadata) {
   if (metadata.pathname === '/') continue
   let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(metadata.title)}</title>`)
@@ -17,10 +18,10 @@ for (const metadata of routeMetadata) {
   html = html.replace(/(<link rel="canonical" href=")[^"]*("\s*\/?>)/, `$1${siteOrigin + metadata.pathname}$2`)
   const structured = routeStructuredData(metadata)
   if (structured) html = html.replace('</head>', `<script type="application/ld+json" id="project-structured-data">${JSON.stringify(structured).replaceAll('<', '\\u003c')}</script></head>`)
-  const directory = resolve('dist', metadata.pathname.slice(1))
+  const directory = resolve(outputDir, metadata.pathname.slice(1))
   await mkdir(directory, { recursive: true })
   await writeFile(resolve(directory, 'index.html'), html)
 }
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routeMetadata.map(route => `  <url><loc>${siteOrigin}${route.pathname}</loc></url>`).join('\n')}\n</urlset>\n`
-await writeFile(resolve('dist/sitemap.xml'), sitemap)
+await writeFile(resolve(outputDir, 'sitemap.xml'), sitemap)
 console.log(`Emitted metadata for ${routeMetadata.length} portfolio routes.`)
