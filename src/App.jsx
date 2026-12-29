@@ -33,6 +33,12 @@ const CaseStudyPage = lazy(() => import('./components/CaseStudyPage'))
 const BlogPage = lazy(() => import('./components/BlogPage'))
 const BlogPostPage = lazy(() => import('./components/BlogPostPage'))
 
+function focusDestination(target) {
+  // Make sections focusable without removing controls from the tab order.
+  if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.tabIndex = -1
+  target.focus({ preventScroll: true })
+}
+
 function RouteFocus({ pathname, hash }) {
   const focusedPath = useRef(null)
   useEffect(() => {
@@ -46,8 +52,7 @@ function RouteFocus({ pathname, hash }) {
       if (target) {
         revealSection(target)
         target.scrollIntoView({ block: 'start', behavior: 'instant' })
-        target.setAttribute('tabindex', '-1')
-        target.focus({ preventScroll: true })
+        focusDestination(target)
       }
       return
     }
@@ -59,6 +64,7 @@ function RouteFocus({ pathname, hash }) {
 
 function App() {
   const route = usePortfolioRoute()
+  const previousPath = useRef(route.pathname)
   const isHome = route.pathname === '/'
   const caseMatch = route.pathname.match(/^\/projects\/([^/]+)$/)
   const postMatch = route.pathname.match(/^\/blog\/([^/]+)$/)
@@ -129,12 +135,18 @@ function App() {
 
   useEffect(() => {
     updateRouteMetadata(route.pathname)
+    // Lazy pages focus after Suspense resolves. Home is ready immediately,
+    // but on a fresh load the skip link should still be the first Tab stop.
+    const returningHome = isHome && previousPath.current !== route.pathname
+    previousPath.current = route.pathname
     let target = null
     try { target = route.hash ? document.getElementById(decodeURIComponent(route.hash.slice(1))) : null } catch { /* Invalid encoded fragment. */ }
     if (target) {
       revealSection(target)
       target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (returningHome) focusDestination(target)
     } else if (!route.hash) {
+      if (returningHome) document.getElementById('main-content')?.focus({ preventScroll: true })
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
   }, [route.pathname])
@@ -177,9 +189,9 @@ function App() {
     const frame = window.requestAnimationFrame(jump)
     const settle = window.setTimeout(jump, 400)
 
-    // A delayed correction is only for the arrival layout. Once the visitor
-    // interacts or navigates again, it must not override their next move.
-    const interruptEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'popstate', 'hashchange']
+    // A delayed correction must also yield to programmatic focus, such as
+    // a prepared enquiry moving from the contact section to its message field.
+    const interruptEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'popstate', 'hashchange', 'focusin']
     const stopSettling = () => {
       window.cancelAnimationFrame(frame)
       window.clearTimeout(settle)
@@ -211,8 +223,7 @@ function App() {
         block: 'start',
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       })
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
-      target.focus({ preventScroll: true })
+      focusDestination(target)
     }
     const onHashChange = () => {
       const target = findTarget(window.location.hash)
