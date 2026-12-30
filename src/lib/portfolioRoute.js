@@ -10,6 +10,13 @@ const prefersReducedMotion = () => {
 }
 
 export function returnToTop() {
+  // A reload or copied URL should no longer jump to the previous section.
+  // Replace in place so Back still returns to the previous page.
+  if (window.location.hash) {
+    const url = new URL(window.location.href)
+    url.hash = ''
+    window.history.replaceState(window.history.state, '', url)
+  }
   // Move the next Tab stop with the viewport before the floating button hides.
   document.getElementById('main-content')?.focus({ preventScroll: true })
   window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
