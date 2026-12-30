@@ -102,3 +102,17 @@ test('back to top respects reduced motion without an animated scroll', async ({ 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   await expect(page.getByRole('main')).toBeFocused()
 })
+
+test('back to top clears a stale section on reload without losing the query or adding history', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?source=demo#contact')
+  const top = page.getByRole('button', { name: 'Back to top', exact: true })
+  await expect(top).toBeVisible()
+  const length = await page.evaluate(() => history.length)
+  await top.click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  await page.reload()
+  await expect(page.locator('#home h1')).toBeInViewport()
+  await expect(page).toHaveURL('/?source=demo')
+  expect(await page.evaluate(() => history.length)).toBe(length)
+})
