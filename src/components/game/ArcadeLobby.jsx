@@ -12,6 +12,7 @@ import SettingsPanel from './SettingsPanel'
 import Leaderboard from './Leaderboard'
 import { getAvatar, makeSprite, getPlayerName } from '../../lib/avatar'
 import { getKeybindings, getAudioSettings, getDisplaySettings } from '../../lib/gameStorage'
+import { navigatePortfolio } from '../../lib/portfolioRoute'
 import { OWNER } from '../../data/gameData'
 import { interactiveGames as GAMES } from '../../data/portfolioData'
 
@@ -183,10 +184,8 @@ export default function ArcadeLobby({ onClose }) {
 
   const goContact = useCallback(() => {
     onClose?.()
-    setTimeout(() => {
-      const el = document.querySelector(OWNER.portfolioContactHref)
-      if (el) el.scrollIntoView({ behavior: 'smooth' })
-    }, 120)
+    // The contact section lives on the home page; the arcade runs on /lab.
+    navigatePortfolio(`/${OWNER.portfolioContactHref}`)
   }, [onClose])
 
   const launch = (id) => {

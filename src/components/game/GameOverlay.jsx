@@ -11,7 +11,7 @@ import GameEngine from './GameEngine'
 import HUD from './HUD'
 import MobileControls from './MobileControls'
 import SettingsPanel from './SettingsPanel'
-import { RoomPopup, OWNER } from './RoomContent'
+import { RoomPopup } from './RoomContent'
 import WinScreen from './WinScreen'
 import AudioManager from './AudioManager'
 import { Background3D } from './Starfield3D'
@@ -63,7 +63,7 @@ function NamePrompt({ onSubmit }) {
 const TIP_KEY = 'dungeon_tip_seen'
 
 // --- Overlay ---------------------------------------------------------------
-// Props: onClose (exit), optional onContact (jump to contact) & onExitAll (full
+// Props: onClose (exit), onContact (jump to contact) & optional onExitAll (full
 // exit to portfolio) used when launched from the Arcade lobby.
 export default function GameOverlay({ onClose, onContact, onExitAll }) {
   const engineRef = useRef(null)
@@ -138,15 +138,6 @@ export default function GameOverlay({ onClose, onContact, onExitAll }) {
     engineRef.current?.clearPopup()
   }
 
-  const handleContact = () => {
-    if (onContact) { onContact(); return }
-    onClose?.()
-    setTimeout(() => {
-      const el = document.querySelector(OWNER.portfolioContactHref)
-      if (el) el.scrollIntoView({ behavior: 'smooth' })
-    }, 80)
-  }
-
   const bossMode = roomId === 'boss'
 
   return (
@@ -217,7 +208,7 @@ export default function GameOverlay({ onClose, onContact, onExitAll }) {
         <WinScreen
           result={winResult}
           playerName={playerName}
-          onContact={handleContact}
+          onContact={onContact}
           onViewPortfolio={onExitAll || onClose}
         />
       )}

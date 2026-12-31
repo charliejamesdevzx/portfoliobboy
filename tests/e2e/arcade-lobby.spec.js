@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test'
+import { interactiveGames } from '../../src/data/portfolioData.js'
+
+const FLAPPY_DEV = interactiveGames.findIndex(game => game.id === 'flappy')
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 720 }]) {
   test(`all arcade choices are reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
@@ -40,4 +43,18 @@ test('arcade leaderboard contains keyboard focus and restores its opener', async
   await page.keyboard.press('Escape')
   await expect(board).toHaveCount(0)
   await expect(opener).toBeFocused()
+})
+
+test('Contact Charlie leaves a finished game and opens the contact section', async ({ page }) => {
+  await page.goto('/lab')
+  await page.getByRole('button', { name: 'Enter interactive lab', exact: true }).click()
+  const arcade = page.getByRole('dialog', { name: "Charlie's interactive game arcade" })
+  await arcade.getByRole('button', { name: 'Play', exact: true }).nth(FLAPPY_DEV).click()
+  // An untouched bird falls straight to the ground, which ends the game.
+  await page.getByRole('button', { name: /TAP TO FLAP/ }).click()
+  await page.getByRole('button', { name: /Contact Charlie/ }).click()
+  await expect(page).toHaveURL(/\/#contact$/)
+  await expect(page.locator('#contact')).toBeFocused()
+  await expect(page.locator('#contact')).toBeInViewport()
+  await expect(page.locator('body')).not.toHaveClass(/game-open/)
 })
