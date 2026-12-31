@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto'
 import { capturePortfolioEvent } from '../server/portfolioAnalytics.js'
 import { isAllowedPortfolioOrigin } from '../server/requestSecurity.js'
 import { verifyContactBot } from '../server/contactBotVerification.js'
+import { CONTACT_EMAIL_PATTERN } from '../shared/contactEmail.js'
 
 const LIMITS = { name: 120, email: 254, subject: 200, message: 5000 }
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const MAX_BODY_BYTES = 32768
 const WINDOW_MS = 10 * 60 * 1000
 const submissions = new Map()
@@ -110,7 +110,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: `${tooLong[0]} is too long` })
     }
 
-    if (!EMAIL_PATTERN.test(email)) {
+    if (!CONTACT_EMAIL_PATTERN.test(email)) {
       return res.status(400).json({ error: 'A valid email address is required' })
     }
 
