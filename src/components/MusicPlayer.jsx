@@ -62,6 +62,11 @@ export default function MusicPlayer({ onClose }) {
     return () => obs.disconnect()
   }, [])
 
+  // The arcade has its own audio, so music waits until the visitor returns.
+  useEffect(() => {
+    if (gameOpen) try { playerRef.current?.pauseVideo?.() } catch { /* noop */ }
+  }, [gameOpen])
+
   useEffect(() => () => {
     try { playerRef.current?.destroy?.() } catch { /* noop */ }
   }, [])
@@ -162,16 +167,21 @@ export default function MusicPlayer({ onClose }) {
     } catch { /* noop */ }
   }
 
-  if (gameOpen) return null
+  // Hidden 1x1 player. Keep it mounted while the arcade is open: removing it
+  // destroys the YouTube frame, and the controls would then drive nothing.
+  const playerHost = (
+    <div className="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      <div ref={hostRef} />
+    </div>
+  )
+
+  if (gameOpen) return <>{playerHost}</>
 
   const marquee = track.title && track.title.length > 18
 
   return (
     <>
-      {/* hidden 1x1 player */}
-      <div className="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div ref={hostRef} />
-      </div>
+      {playerHost}
 
       {/* first-render tooltip */}
       {showTip && (
