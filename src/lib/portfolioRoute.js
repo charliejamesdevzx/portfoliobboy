@@ -5,7 +5,7 @@ const routeSnapshot = () => typeof window === 'undefined'
   ? { pathname: '/', search: '', hash: '' }
   : { pathname: window.location.pathname.replace(/\/$/, '') || '/', search: window.location.search, hash: window.location.hash }
 
-const prefersReducedMotion = () => {
+export const prefersReducedMotion = () => {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return true }
 }
 
