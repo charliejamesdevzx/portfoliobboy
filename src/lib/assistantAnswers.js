@@ -204,7 +204,8 @@ const intents = [
   ['greeting', ['hello', 'hi', 'hey', 'help', 'start', 'yo']],
 ]
 
-const normalize = (text) => ` ${String(text).toLowerCase().replace(/[^a-z0-9é.\s']/g, ' ').replace(/\s+/g, ' ').trim()} `
+// Keep the dots inside names such as Node.js; drop the ones that end a sentence.
+const normalize = (text) => ` ${String(text).toLowerCase().replace(/[^a-z0-9é.\s']/g, ' ').replace(/\.(?![a-z0-9])/g, ' ').replace(/\s+/g, ' ').trim()} `
 
 const allSkills = skillGroups.flatMap((group) => group.skills.map((skill) => ({ skill, group: group.title, offeredOnly: group.offeredSkills?.includes(skill) === true })))
 
