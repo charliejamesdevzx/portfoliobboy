@@ -6,6 +6,7 @@ import './contact-booking.css'
 import { bookingOptions, profile, resumeUrl } from '../data/portfolioData'
 import { CONTACT_INTENT_EVENT, requestContact, takeAssistantEnquiry } from '../lib/contactIntent'
 import { trackBookingClick } from '../lib/portfolioAnalytics'
+import { CONTACT_EMAIL_PATTERN } from '../../shared/contactEmail.js'
 import { sendContactEnquiry } from '../lib/contactSubmission'
 import { beginContactDraftSubmission, onContactDraftFailure, readContactDraft, restoreFailedContactDraft, saveContactDraft } from '../lib/contactDraft'
 
@@ -88,7 +89,7 @@ const contactPaths = [
 const validate = (form) => {
   const errors = {}
   if (form.name.trim().length < 2) errors.name = 'Please enter your name.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
+  if (!CONTACT_EMAIL_PATTERN.test(form.email.trim())) errors.email = 'Enter a valid email address.'
   if (form.subject.trim().length < 3) errors.subject = 'Add a short subject.'
   if (form.message.trim().length < 10) errors.message = 'Share at least 10 characters so I have enough context.'
   return errors
