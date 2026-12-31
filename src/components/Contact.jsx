@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CalendarClock, CheckCircle2, Clock3, FileText, Github, Linkedin, Loader2, Mail, MapPin, Phone, Video } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
+import { prefersReducedMotion } from '../lib/portfolioRoute'
 import './contact-booking.css'
 import { bookingOptions, profile, resumeUrl } from '../data/portfolioData'
 import { CONTACT_INTENT_EVENT, requestContact, takeAssistantEnquiry } from '../lib/contactIntent'
@@ -20,7 +21,7 @@ const requestBooking = (option) => {
   requestContact(subject, message)
   const field = document.getElementById('contact-message')
   if (!field) return
-  field.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  field.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
   window.setTimeout(() => {
     field.focus({ preventScroll: true })
     const cursor = field.value.indexOf('timezone): ') + 'timezone): '.length

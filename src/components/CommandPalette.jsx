@@ -31,7 +31,7 @@ import {
 } from 'lucide-react'
 import { featuredProjects, navigation, profile, resumeUrl } from '../data/portfolioData'
 import { caseStudySlug } from '../data/routeMetadata'
-import { navigatePortfolio, returnToTop } from '../lib/portfolioRoute'
+import { navigatePortfolio, prefersReducedMotion, returnToTop } from '../lib/portfolioRoute'
 import { revealSection } from '../lib/sectionNavigation'
 
 const SECTION_ICONS = {
@@ -99,7 +99,7 @@ export default function CommandPalette({ open, onClose }) {
     revealSection(target)
     // scroll-padding-top on <html> already accounts for the fixed navbar, so
     // scrollIntoView lands the heading in the right place without maths here.
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' })
     // Move keyboard focus with the viewport; scrolling alone leaves a screen
     // reader's cursor stranded at the top of the document.
     target.setAttribute('tabindex', '-1')
